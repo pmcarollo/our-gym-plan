@@ -3201,15 +3201,15 @@ body:has(.workout-screen-shell) {
 /* Approved workout layout: compact progress, clear superset controls, and core drawer. */
 .workout-screen-shell .focused-workout-progress {
   display: grid !important;
-  grid-template-columns: auto minmax(0,1fr) !important;
-  grid-template-rows: auto auto !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  grid-template-rows: auto auto auto !important;
   align-items: center !important;
   column-gap: 12px !important;
   row-gap: 5px !important;
   margin: 2px 0 12px !important;
 }
 .workout-screen-shell .focused-workout-progress > strong {
-  grid-column: 1 !important;
+  grid-column: 2 !important;
   grid-row: 1 !important;
   color: var(--ink, #203d32) !important;
   font-size: 18px !important;
@@ -3217,8 +3217,8 @@ body:has(.workout-screen-shell) {
   white-space: nowrap !important;
 }
 .workout-screen-shell .focused-workout-progress-track {
-  grid-column: 2 !important;
-  grid-row: 1 !important;
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
   display: block !important;
   height: 10px !important;
   overflow: hidden !important;
@@ -3234,7 +3234,7 @@ body:has(.workout-screen-shell) {
 }
 .workout-screen-shell .focused-workout-progress > span {
   grid-column: 1 / -1 !important;
-  grid-row: 2 !important;
+  grid-row: 3 !important;
   color: #78877a !important;
   font-size: 11px !important;
   font-weight: 650 !important;
