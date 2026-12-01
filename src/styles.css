@@ -3411,3 +3411,52 @@ body:has(.workout-screen-shell) {
 @media (prefers-reduced-motion: reduce) {
   .workout-screen-shell .focused-workout-progress-track i { transition: none !important; }
 }
+
+
+/* Keep step navigation compact: arrows, progress dots, and step title share one row. */
+.workout-screen-shell .focused-workout-nav {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(112px,auto) minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin: 8px 0 4px !important;
+}
+.workout-screen-shell .focused-workout-nav > button:first-child { justify-self: start !important; }
+.workout-screen-shell .focused-workout-nav > button:last-child { justify-self: end !important; }
+.workout-screen-shell .focused-workout-nav-center {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+.workout-screen-shell .focused-workout-dots {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.workout-screen-shell .focused-workout-step-label {
+  margin: 0 !important;
+  color: #315b48 !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  letter-spacing: .14em !important;
+  line-height: 1.1 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+.workout-screen-shell .focused-workout-page {
+  margin-top: 8px !important;
+}
+@media (max-width: 390px) {
+  .workout-screen-shell .focused-workout-nav {
+    grid-template-columns: minmax(0,1fr) minmax(96px,auto) minmax(0,1fr) !important;
+    gap: 4px !important;
+  }
+  .workout-screen-shell .focused-workout-dots { gap: 5px !important; }
+  .workout-screen-shell .focused-workout-step-label { font-size: 9px !important; }
+}
