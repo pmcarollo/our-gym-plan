@@ -1122,7 +1122,7 @@ export default function App() {
             goToStep(stepIndex + (dx < 0 ? 1 : -1));
           }
         }} onTouchCancel={() => { workoutTouchStart.current = null; }}>
-          <div className="focused-workout-progress"><strong>{stepIndex + 1} of {steps.length}</strong><div className="focused-workout-progress-track"><i style={{width: `${((stepIndex + 1) / steps.length) * 100}%`}} /></div><span>Required workout progress</span></div>
+          <div className="focused-workout-progress"><strong>{completedRequiredExercises} of {totalRequiredExercises}</strong><div className="focused-workout-progress-track"><i style={{width: `${(totalRequiredExercises ? completedRequiredExercises / totalRequiredExercises : 0) * 100}%`}} /></div><span>Required workout progress</span></div>
           <div className="focused-workout-nav">
             <button onClick={() => goToStep(stepIndex - 1)} disabled={stepIndex === 0}>← Previous</button>
             <div className="focused-workout-nav-center">
