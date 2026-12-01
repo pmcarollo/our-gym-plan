@@ -886,8 +886,8 @@ export default function App() {
       const remaining = wildCardCategory[1].filter(([exercise]) => !nextDisabled.includes(exercise));
       if (remaining.length < 2) { setLibraryMessage("Keep at least two enabled exercises in each Wild Card category."); return; }
     }
-    if (!isDisabled && CORE_BREAKS.some(([exercise]) => exercise === name) && CORE_BREAKS.filter(([exercise]) => !nextDisabled.includes(exercise)).length < 4) {
-      setLibraryMessage("Keep at least four optional core exercises enabled so both core steps have two choices."); return;
+    if (!isDisabled && CORE_BREAKS.some(([exercise]) => exercise === name) && CORE_BREAKS.filter(([exercise]) => !nextDisabled.includes(exercise)).length < 5) {
+      setLibraryMessage("Keep at least five optional core exercises enabled for the workout core breaks."); return;
     }
     setLibraryMessage("");
     saveSharedProgram({ disabledExercises: nextDisabled });
@@ -1075,7 +1075,7 @@ export default function App() {
       <div className="workout-controls"><span className="muted-label workout-requirement">3 required supersets · 1 optional bonus</span><div className="workout-datetime"><div className="datetime-field"><span className="datetime-label">Workout date</span><input aria-label="Workout date" type="date" value={workoutDate} max={todayKey()} onChange={e => setWorkoutDate(e.target.value)} /></div><div className="datetime-field"><span className="datetime-label">Finish time</span><strong className="live-finish-time">{easternTime} Eastern</strong></div></div><span className="muted-label workout-started">Started {new Date(startedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span></div>
       {(() => {
         const order = (sharedProgram.supersetOrder?.["w" + week + "-" + workoutId] || [0,1,2,3]).slice(0,3);
-        const coreOrder = (sharedProgram.coreOrder?.["w" + week + "-" + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,4);
+        const coreOrder = (sharedProgram.coreOrder?.["w" + week + "-" + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,5);
         const steps = [
           { type: "pair", pairIndex: order[0], displayIndex: 0 },
           { type: "core", coreIndices: coreOrder.slice(0,2), displayIndex: 0 },
