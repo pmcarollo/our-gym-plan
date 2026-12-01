@@ -1095,7 +1095,7 @@ export default function App() {
         const coreOptions = step.type === "core" ? step.coreIndices.slice(1,2).map(coreIndex => CORE_BREAKS[coreIndex]) : [];
         const drawerCore = isPair && step.type === "pair" ? CORE_BREAKS[coreOrder[step.displayIndex * 2] ?? coreOrder[0]] : null;
         const firstTwoRoundsComplete = isPair && step.type === "pair" && pair.every(([name]) => (currentWorkoutSets[name]?.sets || []).slice(0,2).length === 2 && currentWorkoutSets[name].sets.slice(0,2).every(set => set.completed));
-        const completedPairExercises = isPair && pair.filter(([name], ei) => {
+        const completedPairExercises = isPair ? pair.filter(([name], ei) => {
           const tracking = currentWorkoutSets[name];
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         }).length : 0;
