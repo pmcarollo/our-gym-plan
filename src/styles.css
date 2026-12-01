@@ -3460,3 +3460,5 @@ body:has(.workout-screen-shell) {
   .workout-screen-shell .focused-workout-dots { gap: 5px !important; }
   .workout-screen-shell .focused-workout-step-label { font-size: 9px !important; }
 }
+
+/* Keep navigation layout compact on mobile. */
