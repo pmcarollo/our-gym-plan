@@ -353,7 +353,12 @@ export default function App() {
     ? activeWorkout.pairs[bonusPairIndex].filter((_, ei) => payload.done?.[exerciseKey(workoutId, bonusPairIndex, ei)]).length
     : 0;
   const completedRequiredExercises = activeWorkout
-    ? activePairOrder.reduce((count, pairIndex) => count + activeWorkout.pairs[pairIndex].filter((_, exerciseIndex) => payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]).length, 0)
+    ? activePairOrder.reduce((count, pairIndex) => count + activeWorkout.pairs[pairIndex].filter(([name], exerciseIndex) => {
+        const tracking = currentWorkoutSets[name];
+        return tracking?.enabled
+          ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed)
+          : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]);
+      }).length, 0)
     : 0;
   const completedThisWeek = useMemo(() => (payload.sessions || []).filter(s => s.week === week && s.completedAt).length, [payload, week]);
 
@@ -1093,7 +1098,7 @@ export default function App() {
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         });
         const coreOptions = step.type === "core" ? step.coreIndices.slice(1,2).map(coreIndex => CORE_BREAKS[coreIndex]) : [];
-        const drawerCore = isPair && step.type === "pair" ? CORE_BREAKS[coreOrder[step.displayIndex * 2] ?? coreOrder[0]] : null;
+        const drawerCore = isPair ? CORE_BREAKS[step.type === "bonus" ? coreOrder[4] : (coreOrder[step.displayIndex * 2] ?? coreOrder[0])] : null;
         const firstTwoRoundsComplete = isPair && step.type === "pair" && pair.every(([name]) => (currentWorkoutSets[name]?.sets || []).slice(0,2).length === 2 && currentWorkoutSets[name].sets.slice(0,2).every(set => set.completed));
         const completedPairExercises = isPair ? pair.filter(([name], ei) => {
           const tracking = currentWorkoutSets[name];
@@ -1128,7 +1133,7 @@ export default function App() {
           </div>
           <div className="focused-workout-page" key={step.type + "-" + (step.pairIndex ?? step.coreIndex)}>
             {isPair && <article className={"superset-card focused-superset-card " + (pairComplete ? "pair-complete" : "") + (step.type === "bonus" ? " bonus-unlocked-card" : "")}>
-              <header><div className="superset-heading-copy"><span className="pair-progress-label">{completedPairExercises} of 2 completed</span></div><div className="superset-header-actions"><button className={"pair-check " + (pairComplete ? "checked" : "")} onClick={() => togglePair(step.pairIndex)}>{pairComplete ? <><Check size={17}/> Done</> : "Complete pair"}</button>{step.type === "pair" && <button className="core-option-button" onClick={() => setCoreDrawerOpen(true)}><Dumbbell size={16}/> Core Option</button>}</div></header>
+              <header><div className="superset-heading-copy"><span className="pair-progress-label">{completedPairExercises} of 2 completed</span></div><div className="superset-header-actions"><button className={"pair-check " + (pairComplete ? "checked" : "")} onClick={() => togglePair(step.pairIndex)}>{pairComplete ? <><Check size={17}/> Done</> : "Complete pair"}</button>{<button className="core-option-button" onClick={() => setCoreDrawerOpen(true)}><Dumbbell size={16}/> Core Option</button>}</div></header>
               {pair.map(([name,detail]) => renderLiveExercise(name,detail))}
             </article>}
             {coreDrawerOpen && drawerCore && <div className="core-drawer-backdrop" role="presentation" onClick={() => setCoreDrawerOpen(false)}><section className="core-drawer" role="dialog" aria-modal="true" aria-labelledby="core-drawer-title" onClick={event => event.stopPropagation()}><div className="core-drawer-handle" /><header><div><Dumbbell size={20}/><strong id="core-drawer-title">Core Option</strong><span>Optional</span></div><button aria-label="Close core option" onClick={() => setCoreDrawerOpen(false)}>×</button></header><div className="core-drawer-exercise"><strong>{drawerCore[0]}</strong><span>1 set · {drawerCore[1]}</span><ExerciseGuide name={drawerCore[0]}/></div><button className="core-drawer-complete" onClick={() => { setCoreStatus(drawerCore[0], "done"); setCoreDrawerOpen(false); }}><Check size={18}/> Complete</button></section></div>}
@@ -1140,7 +1145,7 @@ export default function App() {
                 return <section className={"core-break focused-core-card " + (coreStatus === "done" ? "core-done" : "")} key={core[0]}>
                   <div className="core-break-copy"><span className="eyebrow">OPTION {optionIndex + 1}</span><strong>{core[0]}</strong><small>{core[1]}</small><p>{core[2]}</p></div>
                   <ExerciseGuide name={core[0]}/>
-                  <div className="core-actions"><button className={"core-action " + (coreStatus === "done" ? "selected" : "")} onClick={() => setCoreStatus(core[0], "done")}><Check size={16}/> {coreStatus === "done" ? "Completed" : "Mark done"}</button><button className={"core-action " + (coreStatus === "skipped" ? "selected" : "")} onClick={() => setCoreStatus(core[0], "skipped")}>{coreStatus === "skipped" ? "Skipped" : "Skip"}</button></div>
+                  <div className="core-actions"><button className={"core-action " + (coreStatus === "done" ? "selected" : "")} onClick={() => setCoreStatus(core[0], "done")}><Check size={16}/> {coreStatus === "done" ? "Done" : "Complete"}</button><button className={"core-action " + (coreStatus === "skipped" ? "selected" : "")} onClick={() => setCoreStatus(core[0], "skipped")}>{coreStatus === "skipped" ? "Skipped" : "Skip"}</button></div>
                 </section>;
               })}
               <span className="core-page-status">Optional · your workout progress is unaffected if you skip core</span>
