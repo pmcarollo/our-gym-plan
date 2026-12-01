@@ -152,7 +152,7 @@ function generateWildCard(week, disabledExercises = []) {
     [legs[1],finisher[1]]
   ];
   const comboKey = pairs.flat().map(item => item[0]).sort().join("|");
-  const coreOrder = seededShuffle(CORE_BREAKS.map((_, i) => i).filter(i => !disabledExercises.includes(CORE_BREAKS[i][0])), seed + "-core").slice(0,4);
+  const coreOrder = seededShuffle(CORE_BREAKS.map((_, i) => i).filter(i => !disabledExercises.includes(CORE_BREAKS[i][0])), seed + "-core").slice(0,5);
   return {id:"E",name:"Wild Card",focus:"Push · Pull · Legs · Finisher",pairs,comboKey,coreOrder};
 }
 
@@ -599,9 +599,9 @@ export default function App() {
   function startWorkout(id) {
     const coreOrderKey = "w" + week + "-" + id;
     const availableCore = availableCoreIndices();
-    if (availableCore.length < 4) { setError("Keep at least four optional core exercises enabled."); return; }
+    if (availableCore.length < 5) { setError("Keep at least five optional core exercises enabled."); return; }
     const existingCoreOrder = sharedProgram.coreOrder?.[coreOrderKey];
-    if (!existingCoreOrder || existingCoreOrder.slice(0,4).length < 4 || new Set(existingCoreOrder.slice(0,4)).size < 4 || existingCoreOrder.slice(0,4).some(i => !availableCore.includes(i))) {
+    if (!existingCoreOrder || existingCoreOrder.slice(0,5).length < 5 || new Set(existingCoreOrder.slice(0,5)).size < 5 || existingCoreOrder.slice(0,5).some(i => !availableCore.includes(i))) {
       const coreOrder = { ...(sharedProgram.coreOrder || {}), [coreOrderKey]: seededShuffle(availableCore, "shared-core-" + week + "-" + id) };
       saveSharedProgram({ coreOrder });
     }
@@ -690,7 +690,7 @@ export default function App() {
       startedAt: startedAt || completedAt, completedAt, workoutDate,
       bonusPerformed: activeWorkout.pairs[(sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3]].every((_, exerciseIndex) => Boolean(payload.done?.[exerciseKey(workoutId, (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3], exerciseIndex)])),
       bonusDone: activeWorkout.pairs[(sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3]].every((_, exerciseIndex) => Boolean(payload.done?.[exerciseKey(workoutId, (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3], exerciseIndex)])),
-      coreSnapshot: (sharedProgram.coreOrder?.['w' + week + '-' + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,4).map((coreIndex, index) => {
+      coreSnapshot: (sharedProgram.coreOrder?.['w' + week + '-' + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,5).map((coreIndex, index) => {
         const [name, prescription] = CORE_BREAKS[coreIndex];
         return { afterSuperset: Math.floor(index / 2) + 1, option: index % 2 + 1, name, prescription, status: payload.coreStatus?.[startedAt + "-" + name] || "not recorded" };
       }),
@@ -1092,8 +1092,8 @@ export default function App() {
           const tracking = currentWorkoutSets[name];
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         });
-        const coreOptions = step.type === "core" ? step.coreIndices.slice(0,1).map(coreIndex => CORE_BREAKS[coreIndex]) : [];
-        const drawerCore = isPair && step.type === "pair" ? CORE_BREAKS[coreOrder[step.displayIndex] ?? coreOrder[0]] : null;
+        const coreOptions = step.type === "core" ? step.coreIndices.slice(1,2).map(coreIndex => CORE_BREAKS[coreIndex]) : [];
+        const drawerCore = isPair && step.type === "pair" ? CORE_BREAKS[coreOrder[step.displayIndex * 2] ?? coreOrder[0]] : null;
         const firstTwoRoundsComplete = isPair && step.type === "pair" && pair.every(([name]) => (currentWorkoutSets[name]?.sets || []).slice(0,2).length === 2 && currentWorkoutSets[name].sets.slice(0,2).every(set => set.completed));
         const completedPairExercises = isPair && pair.filter(([name], ei) => {
           const tracking = currentWorkoutSets[name];
