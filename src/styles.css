@@ -3196,3 +3196,220 @@ body:has(.workout-screen-shell) {
   .workout-screen-shell .focused-core-options .core-break-copy > p { font-size: 10px !important; }
   .workout-screen-shell .focused-core-options .core-actions button { min-height: 38px !important; }
 }
+
+
+/* Approved workout layout: compact progress, clear superset controls, and core drawer. */
+.workout-screen-shell .focused-workout-progress {
+  display: grid !important;
+  grid-template-columns: auto minmax(0,1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  row-gap: 5px !important;
+  margin: 2px 0 12px !important;
+}
+.workout-screen-shell .focused-workout-progress > strong {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  color: var(--ink, #203d32) !important;
+  font-size: 18px !important;
+  font-weight: 850 !important;
+  white-space: nowrap !important;
+}
+.workout-screen-shell .focused-workout-progress-track {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  height: 10px !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  background: #dfe7dc !important;
+}
+.workout-screen-shell .focused-workout-progress-track i {
+  display: block !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  background: #205b43 !important;
+  transition: width .2s ease !important;
+}
+.workout-screen-shell .focused-workout-progress > span {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  color: #78877a !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+}
+.workout-screen-shell .focused-workout-nav {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 6px !important;
+}
+.workout-screen-shell .focused-workout-nav > div {
+  display: none !important;
+}
+.workout-screen-shell .focused-workout-nav > button:last-child {
+  justify-self: end !important;
+}
+.workout-screen-shell .focused-workout-dots {
+  margin: 8px 0 2px !important;
+}
+.workout-screen-shell .focused-workout-dots::after {
+  content: "SUPERSET 1";
+  display: block;
+  margin-top: 7px;
+  color: #315b48;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .16em;
+  text-align: center;
+}
+.workout-screen-shell .focused-workout-page {
+  margin-top: 12px !important;
+}
+.workout-screen-shell .focused-superset-card > header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.workout-screen-shell .superset-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+  margin-left: auto !important;
+}
+.workout-screen-shell .focused-superset-card .pair-progress-label {
+  color: #263e33 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+.workout-screen-shell .focused-superset-card .pair-check,
+.workout-screen-shell .focused-superset-card .core-option-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 42px !important;
+  padding: 8px 11px !important;
+  border: 1px solid #c9d9ca !important;
+  border-radius: 12px !important;
+  background: #f7faf4 !important;
+  color: #204b37 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+.workout-screen-shell .focused-superset-card .core-option-button:disabled {
+  opacity: .42 !important;
+  cursor: not-allowed !important;
+}
+.core-drawer-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  background: rgba(15,27,21,.42) !important;
+  backdrop-filter: blur(2px) !important;
+}
+.core-drawer {
+  display: grid !important;
+  grid-template-rows: auto auto minmax(0,1fr) auto !important;
+  gap: 14px !important;
+  width: min(100%, 560px) !important;
+  max-height: min(58dvh, 460px) !important;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)) !important;
+  border-radius: 24px 24px 16px 16px !important;
+  background: #fffefa !important;
+  color: #203d32 !important;
+  box-shadow: 0 -12px 40px rgba(0,0,0,.18) !important;
+}
+.core-drawer-handle {
+  width: 42px !important;
+  height: 5px !important;
+  margin: 0 auto 3px !important;
+  border-radius: 999px !important;
+  background: #b8bdb6 !important;
+}
+.core-drawer > header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid #e4e8df !important;
+}
+.core-drawer > header > div {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+}
+.core-drawer > header strong {
+  font-size: 18px !important;
+  font-weight: 850 !important;
+}
+.core-drawer > header span {
+  padding: 5px 9px !important;
+  border-radius: 999px !important;
+  background: #e9f1e6 !important;
+  color: #42644e !important;
+  font-size: 11px !important;
+  font-weight: 750 !important;
+}
+.core-drawer > header button {
+  width: 36px !important;
+  height: 36px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #263d32 !important;
+  font-size: 26px !important;
+}
+.core-drawer-exercise {
+  display: grid !important;
+  align-content: start !important;
+  gap: 7px !important;
+  min-height: 0 !important;
+}
+.core-drawer-exercise > strong {
+  font-size: 22px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.03em !important;
+}
+.core-drawer-exercise > span {
+  color: #68776c !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+.core-drawer-exercise .exercise-guide {
+  margin-top: 3px !important;
+}
+.core-drawer-complete {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 52px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: #064b35 !important;
+  color: white !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+}
+@media (max-width: 390px) {
+  .workout-screen-shell .superset-header-actions { gap: 5px !important; }
+  .workout-screen-shell .focused-superset-card .pair-check,
+  .workout-screen-shell .focused-superset-card .core-option-button { padding: 7px 8px !important; font-size: 11px !important; }
+  .workout-screen-shell .focused-superset-card .pair-progress-label { font-size: 12px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workout-screen-shell .focused-workout-progress-track i { transition: none !important; }
+}
