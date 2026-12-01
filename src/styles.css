@@ -3462,3 +3462,100 @@ body:has(.workout-screen-shell) {
 }
 
 /* Keep navigation layout compact on mobile. */
+
+
+/* Final mobile alignment: navigation center must remain visible; actions stay side by side. */
+.workout-screen-shell .focused-workout-nav {
+  display: grid !important;
+  width: 100% !important;
+  grid-template-columns: minmax(0,1fr) minmax(120px,auto) minmax(0,1fr) !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+}
+.workout-screen-shell .focused-workout-nav > div.focused-workout-nav-center {
+  display: flex !important;
+  visibility: visible !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  justify-self: center !important;
+}
+.workout-screen-shell .focused-workout-nav > button:first-child {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-self: start !important;
+}
+.workout-screen-shell .focused-workout-nav > button:last-child {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+}
+.workout-screen-shell .focused-workout-nav-center .focused-workout-dots {
+  display: flex !important;
+  visibility: visible !important;
+  gap: 6px !important;
+}
+.workout-screen-shell .focused-workout-nav-center .focused-workout-dots button {
+  display: block !important;
+  flex: 0 0 8px !important;
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  min-height: 8px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+}
+.workout-screen-shell .focused-workout-nav-center .focused-workout-step-label {
+  display: block !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+.workout-screen-shell .focused-superset-card > header {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+.workout-screen-shell .focused-superset-card > header .superset-heading-copy {
+  min-width: 0 !important;
+}
+.workout-screen-shell .focused-superset-card > header .superset-header-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 7px !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+.workout-screen-shell .focused-superset-card > header .pair-check,
+.workout-screen-shell .focused-superset-card > header .core-option-button {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 40px !important;
+  padding: 7px 10px !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+}
+@media (max-width: 390px) {
+  .workout-screen-shell .focused-workout-nav {
+    grid-template-columns: minmax(0,1fr) minmax(112px,auto) minmax(0,1fr) !important;
+    gap: 3px !important;
+  }
+  .workout-screen-shell .focused-workout-nav-center .focused-workout-dots { gap: 5px !important; }
+  .workout-screen-shell .focused-workout-nav-center .focused-workout-dots button {
+    flex-basis: 7px !important; width: 7px !important; height: 7px !important; min-width: 7px !important;
+  }
+  .workout-screen-shell .focused-superset-card > header .superset-header-actions { gap: 4px !important; }
+  .workout-screen-shell .focused-superset-card > header .pair-check,
+  .workout-screen-shell .focused-superset-card > header .core-option-button {
+    padding: 6px 7px !important;
+    font-size: 10px !important;
+  }
+}
