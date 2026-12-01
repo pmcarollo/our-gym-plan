@@ -1124,6 +1124,7 @@ export default function App() {
             <button onClick={() => goToStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Next →</button>
           </div>
           <div className="focused-workout-dots">{steps.map((item, index) => <button key={index} className={index === stepIndex ? "active" : index < stepIndex ? "visited" : ""} aria-label={"Go to " + (item.type === "core" ? "optional core " + (item.displayIndex + 1) : item.type === "bonus" || item.type === "bonus-gate" ? "optional bonus" : "superset " + (item.displayIndex + 1))} onClick={() => goToStep(index)} />)}</div>
+          <div className="focused-workout-step-label">{stepLabel.toUpperCase()}</div>
           <div className="focused-workout-page" key={step.type + "-" + (step.pairIndex ?? step.coreIndex)}>
             {isPair && <article className={"superset-card focused-superset-card " + (pairComplete ? "pair-complete" : "") + (step.type === "bonus" ? " bonus-unlocked-card" : "")}>
               <header><div className="superset-heading-copy"><span className="pair-progress-label">{completedPairExercises} of 2 completed</span></div><div className="superset-header-actions"><button className={"pair-check " + (pairComplete ? "checked" : "")} onClick={() => togglePair(step.pairIndex)}>{pairComplete ? <><Check size={17}/> Done</> : "Complete pair"}</button>{step.type === "pair" && <button className="core-option-button" onClick={() => setCoreDrawerOpen(true)} disabled={!firstTwoRoundsComplete}><Dumbbell size={16}/> Core Option</button>}</div></header>
