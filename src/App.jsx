@@ -337,6 +337,7 @@ export default function App() {
   const [trackerNameDraft, setTrackerNameDraft] = useState("");
   const [progressTab, setProgressTab] = useState("overview");
   const [activeWorkoutStep, setActiveWorkoutStep] = useState(0);
+  const [coreDrawerOpen, setCoreDrawerOpen] = useState(false);
   const workoutTouchStart = useRef(null);
 
   const viewedSession = (payload.sessions || []).find(session => session.id === viewSessionId) || null;
@@ -1071,11 +1072,6 @@ export default function App() {
       <button className="back-button" onClick={() => setScreen("home")}>← All workouts</button>
       <section className="greeting workout-heading"><div><div className="eyebrow">WORKOUT {activeWorkout.id} · WEEK {week}</div><h2>{activeWorkout.name}</h2><p>{activeWorkout.focus}</p></div></section>
       {notice && <div className="warning-banner" role="alert"><Clock3 size={20}/><strong>{notice}</strong><button aria-label="Dismiss warning" onClick={() => setNotice("")}>×</button></div>}
-      <section className="live-progress-card" aria-label="Workout progress">
-        <div className="live-progress-top"><div><span className="eyebrow">YOUR PROGRESS</span><strong>{completedRequiredExercises} <span>/ {totalRequiredExercises}</span></strong></div><span className="live-progress-status">{completedRequiredExercises === totalRequiredExercises ? "Required work complete" : completedRequiredExercises === 0 ? "Ready when you are" : "Keep it moving"}</span></div>
-        <div className="live-progress-track"><i style={{ width: `${totalRequiredExercises ? completedRequiredExercises / totalRequiredExercises * 100 : 0}%` }} /></div>
-        <div className="live-progress-bottom"><span>{Math.round(totalRequiredExercises ? completedRequiredExercises / totalRequiredExercises * 100 : 0)}% required work</span><span>Bonus: {completedBonusExercises}/2</span></div>
-      </section>
       <div className="workout-controls"><span className="muted-label workout-requirement">3 required supersets · 1 optional bonus</span><div className="workout-datetime"><div className="datetime-field"><span className="datetime-label">Workout date</span><input aria-label="Workout date" type="date" value={workoutDate} max={todayKey()} onChange={e => setWorkoutDate(e.target.value)} /></div><div className="datetime-field"><span className="datetime-label">Finish time</span><strong className="live-finish-time">{easternTime} Eastern</strong></div></div><span className="muted-label workout-started">Started {new Date(startedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span></div>
       {(() => {
         const order = (sharedProgram.supersetOrder?.["w" + week + "-" + workoutId] || [0,1,2,3]).slice(0,3);
@@ -1096,8 +1092,14 @@ export default function App() {
           const tracking = currentWorkoutSets[name];
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         });
-        const coreOptions = step.type === "core" ? step.coreIndices.map(coreIndex => CORE_BREAKS[coreIndex]) : [];
-        const goToStep = next => setActiveWorkoutStep(Math.max(0, Math.min(steps.length - 1, next)));
+        const coreOptions = step.type === "core" ? step.coreIndices.slice(0,1).map(coreIndex => CORE_BREAKS[coreIndex]) : [];
+        const drawerCore = isPair && step.type === "pair" ? CORE_BREAKS[coreOrder[step.displayIndex] ?? coreOrder[0]] : null;
+        const firstTwoRoundsComplete = isPair && step.type === "pair" && pair.every(([name]) => (currentWorkoutSets[name]?.sets || []).slice(0,2).length === 2 && currentWorkoutSets[name].sets.slice(0,2).every(set => set.completed));
+        const completedPairExercises = isPair && pair.filter(([name], ei) => {
+          const tracking = currentWorkoutSets[name];
+          return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
+        }).length : 0;
+        const goToStep = next => { setCoreDrawerOpen(false); setActiveWorkoutStep(Math.max(0, Math.min(steps.length - 1, next))); };
         const stepLabel = step.type === "core" ? "Optional core" : step.type === "bonus" || step.type === "bonus-gate" ? "Feeling saucy?" : "Superset " + (step.displayIndex + 1);
         return <section className="focused-workout" onTouchStart={event => {
           if (event.touches.length !== 1) { workoutTouchStart.current = null; return; }
@@ -1115,17 +1117,19 @@ export default function App() {
             goToStep(stepIndex + (dx < 0 ? 1 : -1));
           }
         }} onTouchCancel={() => { workoutTouchStart.current = null; }}>
+          <div className="focused-workout-progress"><strong>{stepIndex + 1} of {steps.length}</strong><div className="focused-workout-progress-track"><i style={{width: `${((stepIndex + 1) / steps.length) * 100}%`}} /></div><span>Required workout progress</span></div>
           <div className="focused-workout-nav">
             <button onClick={() => goToStep(stepIndex - 1)} disabled={stepIndex === 0}>← Previous</button>
-            <div><span className="eyebrow">{stepLabel.toUpperCase()}</span><strong>{stepIndex + 1} of {steps.length}</strong></div>
+            <div><span className="eyebrow">{stepLabel.toUpperCase()}</span></div>
             <button onClick={() => goToStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Next →</button>
           </div>
           <div className="focused-workout-dots">{steps.map((item, index) => <button key={index} className={index === stepIndex ? "active" : index < stepIndex ? "visited" : ""} aria-label={"Go to " + (item.type === "core" ? "optional core " + (item.displayIndex + 1) : item.type === "bonus" || item.type === "bonus-gate" ? "optional bonus" : "superset " + (item.displayIndex + 1))} onClick={() => goToStep(index)} />)}</div>
           <div className="focused-workout-page" key={step.type + "-" + (step.pairIndex ?? step.coreIndex)}>
             {isPair && <article className={"superset-card focused-superset-card " + (pairComplete ? "pair-complete" : "") + (step.type === "bonus" ? " bonus-unlocked-card" : "")}>
-              <header><div className="superset-heading-copy"><span className="eyebrow">{step.type === "bonus" ? "OPTIONAL BONUS SUPERSET" : "SUPERSET " + (step.displayIndex + 1)}</span><span className="pair-progress-label">{pairComplete ? "All sets complete" : pair.map(([name]) => currentWorkoutSets[name]?.sets?.filter(set => set.completed).length || 0).reduce((a,b) => a+b,0) + " sets completed"}</span></div><button className={"pair-check " + (pairComplete ? "checked" : "")} onClick={() => togglePair(step.pairIndex)}>{pairComplete ? <><Check size={17}/> Done</> : "Complete pair"}</button></header>
+              <header><div className="superset-heading-copy"><span className="pair-progress-label">{completedPairExercises} of 2 completed</span></div><div className="superset-header-actions"><button className={"pair-check " + (pairComplete ? "checked" : "")} onClick={() => togglePair(step.pairIndex)}>{pairComplete ? <><Check size={17}/> Done</> : "Complete pair"}</button>{step.type === "pair" && <button className="core-option-button" onClick={() => setCoreDrawerOpen(true)} disabled={!firstTwoRoundsComplete}><Dumbbell size={16}/> Core Option</button>}</div></header>
               {pair.map(([name,detail]) => renderLiveExercise(name,detail))}
             </article>}
+            {coreDrawerOpen && drawerCore && <div className="core-drawer-backdrop" role="presentation" onClick={() => setCoreDrawerOpen(false)}><section className="core-drawer" role="dialog" aria-modal="true" aria-labelledby="core-drawer-title" onClick={event => event.stopPropagation()}><div className="core-drawer-handle" /><header><div><Dumbbell size={20}/><strong id="core-drawer-title">Core Option</strong><span>Optional</span></div><button aria-label="Close core option" onClick={() => setCoreDrawerOpen(false)}>×</button></header><div className="core-drawer-exercise"><strong>{drawerCore[0]}</strong><span>1 set · {drawerCore[1]}</span><ExerciseGuide name={drawerCore[0]}/></div><button className="core-drawer-complete" onClick={() => { setCoreStatus(drawerCore[0], "done"); setCoreDrawerOpen(false); }}><Check size={18}/> Complete</button></section></div>}
             {step.type === "bonus-gate" && <button type="button" className="bonus-reveal-button bonus-reveal-page" onClick={() => setExpandedBonus(true)}><span className="bonus-sparkle" aria-hidden="true">✦ ✨ ✦</span><span>Feeling saucy?</span><strong>Unlock your bonus round <span aria-hidden="true">→</span></strong><small>Extra credit, completely optional. Your required workout is already done.</small></button>}
             {step.type === "core" && <article className="focused-core-options">
               <div className="core-choice-intro"><span className="eyebrow">OPTIONAL CORE · PICK ONE</span><strong>Choose your core move</strong><small>Two options for this break. Do either one, or skip both.</small></div>
