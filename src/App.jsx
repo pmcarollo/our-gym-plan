@@ -152,7 +152,11 @@ function generateWildCard(week, disabledExercises = []) {
     [legs[1],finisher[1]]
   ];
   const comboKey = pairs.flat().map(item => item[0]).sort().join("|");
-  const coreOrder = seededShuffle(CORE_BREAKS.map((_, i) => i).filter(i => !disabledExercises.includes(CORE_BREAKS[i][0])), seed + "-core").slice(0,5);
+  const workoutExerciseNames = pairs.flat().map(([name]) => name);
+  const coreOrder = seededShuffle(CORE_BREAKS.map((_, i) => i).filter(i =>
+    !disabledExercises.includes(CORE_BREAKS[i][0]) && !workoutExerciseNames.includes(CORE_BREAKS[i][0])
+  ), seed + "-core-v2").slice(0,6);
+  if (coreOrder.length < 6) throw new Error("Not enough unique optional core exercises are enabled for this Wild Card workout.");
   return {id:"E",name:"Wild Card",focus:"Push · Pull · Legs · Finisher",pairs,comboKey,coreOrder};
 }
 
@@ -697,9 +701,9 @@ export default function App() {
       startedAt: startedAt || completedAt, completedAt, workoutDate,
       bonusPerformed: activeWorkout.pairs[(sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3]].every((_, exerciseIndex) => Boolean(payload.done?.[exerciseKey(workoutId, (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3], exerciseIndex)])),
       bonusDone: activeWorkout.pairs[(sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3]].every((_, exerciseIndex) => Boolean(payload.done?.[exerciseKey(workoutId, (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3], exerciseIndex)])),
-      coreSnapshot: (sharedProgram.coreOrder?.['w' + week + '-' + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,5).map((coreIndex, index) => {
+      coreSnapshot: (sharedProgram.coreOrder?.['w' + week + '-' + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,6).map((coreIndex, index) => {
         const [name, prescription] = CORE_BREAKS[coreIndex];
-        return { afterSuperset: Math.floor(index / 2) + 1, option: index % 2 + 1, name, prescription, status: payload.coreStatus?.[startedAt + "-" + name] || "not recorded" };
+        return { slot: index + 1, name, prescription, status: payload.coreStatus?.[startedAt + "-" + name] || "not recorded" };
       }),
       exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([name, detail], exerciseIndex) => ({ name, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) })))
     }];
