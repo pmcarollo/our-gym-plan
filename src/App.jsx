@@ -596,18 +596,20 @@ export default function App() {
     setScreen("home");
   }
 
-  function availableCoreIndices() {
+  function availableCoreIndices(excludedNames = []) {
     const disabled = sharedProgram.disabledExercises || [];
-    return CORE_BREAKS.map((item, i) => i).filter(i => !disabled.includes(CORE_BREAKS[i][0]));
+    return CORE_BREAKS.map((item, i) => i).filter(i => !disabled.includes(CORE_BREAKS[i][0]) && !excludedNames.includes(CORE_BREAKS[i][0]));
   }
 
   function startWorkout(id) {
     const coreOrderKey = "w" + week + "-" + id;
-    const availableCore = availableCoreIndices();
-    if (availableCore.length < 5) { setError("Keep at least five optional core exercises enabled."); return; }
+    const workout = PROGRAM.find(item => item.id === id);
+    const excludedNames = workout ? workout.pairs.flat().map(([name]) => name) : [];
+    const availableCore = availableCoreIndices(excludedNames);
+    if (availableCore.length < 6) { setError("Keep at least six optional core exercises enabled that aren't already in this workout."); return; }
     const existingCoreOrder = sharedProgram.coreOrder?.[coreOrderKey];
-    if (!existingCoreOrder || existingCoreOrder.slice(0,5).length < 5 || new Set(existingCoreOrder.slice(0,5)).size < 5 || existingCoreOrder.slice(0,5).some(i => !availableCore.includes(i))) {
-      const coreOrder = { ...(sharedProgram.coreOrder || {}), [coreOrderKey]: seededShuffle(availableCore, "shared-core-" + week + "-" + id) };
+    if (!existingCoreOrder || existingCoreOrder.slice(0,6).length < 6 || new Set(existingCoreOrder.slice(0,6)).size < 6 || existingCoreOrder.slice(0,6).some(i => !availableCore.includes(i))) {
+      const coreOrder = { ...(sharedProgram.coreOrder || {}), [coreOrderKey]: seededShuffle(availableCore, "shared-core-v2-" + week + "-" + id) };
       saveSharedProgram({ coreOrder });
     }
     const done = { ...(payload.done || {}) };
@@ -1080,12 +1082,12 @@ export default function App() {
       <div className="workout-controls"><span className="muted-label workout-requirement">3 required supersets · 1 optional bonus</span><div className="workout-datetime"><div className="datetime-field"><span className="datetime-label">Workout date</span><input aria-label="Workout date" type="date" value={workoutDate} max={todayKey()} onChange={e => setWorkoutDate(e.target.value)} /></div><div className="datetime-field"><span className="datetime-label">Finish time</span><strong className="live-finish-time">{easternTime} Eastern</strong></div></div><span className="muted-label workout-started">Started {new Date(startedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span></div>
       {(() => {
         const order = (sharedProgram.supersetOrder?.["w" + week + "-" + workoutId] || [0,1,2,3]).slice(0,3);
-        const coreOrder = (sharedProgram.coreOrder?.["w" + week + "-" + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,5);
+        const coreOrder = (sharedProgram.coreOrder?.["w" + week + "-" + workoutId] || [0,1,2,3,4,5,6,7]).slice(0,6);
         const steps = [
           { type: "pair", pairIndex: order[0], displayIndex: 0 },
-          { type: "core", coreIndices: coreOrder.slice(0,2), displayIndex: 0 },
+          { type: "core", coreIndex: coreOrder[1], displayIndex: 0 },
           { type: "pair", pairIndex: order[1], displayIndex: 1 },
-          { type: "core", coreIndices: coreOrder.slice(2,4), displayIndex: 1 },
+          { type: "core", coreIndex: coreOrder[3], displayIndex: 1 },
           { type: "pair", pairIndex: order[2], displayIndex: 2 },
           { type: expandedBonus ? "bonus" : "bonus-gate", pairIndex: bonusPairIndex, displayIndex: 3 }
         ];
@@ -1097,8 +1099,8 @@ export default function App() {
           const tracking = currentWorkoutSets[name];
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         });
-        const coreOptions = step.type === "core" ? step.coreIndices.slice(1,2).map(coreIndex => CORE_BREAKS[coreIndex]) : [];
-        const drawerCore = isPair ? CORE_BREAKS[step.type === "bonus" ? coreOrder[4] : (coreOrder[step.displayIndex * 2] ?? coreOrder[0])] : null;
+        const betweenCore = step.type === "core" ? CORE_BREAKS[step.coreIndex] : null;
+        const drawerCore = isPair ? CORE_BREAKS[step.type === "bonus" ? coreOrder[5] : (coreOrder[step.displayIndex * 2] ?? coreOrder[0])] : null;
         const firstTwoRoundsComplete = isPair && step.type === "pair" && pair.every(([name]) => (currentWorkoutSets[name]?.sets || []).slice(0,2).length === 2 && currentWorkoutSets[name].sets.slice(0,2).every(set => set.completed));
         const completedPairExercises = isPair ? pair.filter(([name], ei) => {
           const tracking = currentWorkoutSets[name];
@@ -1138,18 +1140,18 @@ export default function App() {
             </article>}
             {coreDrawerOpen && drawerCore && <div className="core-drawer-backdrop" role="presentation" onClick={() => setCoreDrawerOpen(false)}><section className="core-drawer" role="dialog" aria-modal="true" aria-labelledby="core-drawer-title" onClick={event => event.stopPropagation()}><div className="core-drawer-handle" /><header><div><Dumbbell size={20}/><strong id="core-drawer-title">Core Option</strong><span>Optional</span></div><button aria-label="Close core option" onClick={() => setCoreDrawerOpen(false)}>×</button></header><div className="core-drawer-exercise"><strong>{drawerCore[0]}</strong><span>1 set · {drawerCore[1]}</span><ExerciseGuide name={drawerCore[0]}/></div><button className="core-drawer-complete" onClick={() => { setCoreStatus(drawerCore[0], "done"); setCoreDrawerOpen(false); }}><Check size={18}/> Complete</button></section></div>}
             {step.type === "bonus-gate" && <button type="button" className="bonus-reveal-button bonus-reveal-page" onClick={() => setExpandedBonus(true)}><span className="bonus-sparkle" aria-hidden="true">✦ ✨ ✦</span><span>Feeling saucy?</span><strong>Unlock your bonus round <span aria-hidden="true">→</span></strong><small>Extra credit, completely optional. Your required workout is already done.</small></button>}
-            {step.type === "core" && <article className="focused-core-options">
-              <div className="core-choice-intro"><span className="eyebrow">OPTIONAL CORE · PICK ONE</span><strong>Choose your core move</strong><small>Two options for this break. Do either one, or skip both.</small></div>
-              {coreOptions.map((core, optionIndex) => {
-                const coreStatus = payload.coreStatus?.[startedAt + "-" + core[0]] || null;
-                return <section className={"core-break focused-core-card " + (coreStatus === "done" ? "core-done" : "")} key={core[0]}>
-                  <div className="core-break-copy"><span className="eyebrow">OPTION {optionIndex + 1}</span><strong>{core[0]}</strong><small>{core[1]}</small><p>{core[2]}</p></div>
-                  <ExerciseGuide name={core[0]}/>
-                  <div className="core-actions"><button className={"core-action " + (coreStatus === "done" ? "selected" : "")} onClick={() => setCoreStatus(core[0], "done")}><Check size={16}/> {coreStatus === "done" ? "Done" : "Complete"}</button><button className={"core-action " + (coreStatus === "skipped" ? "selected" : "")} onClick={() => setCoreStatus(core[0], "skipped")}>{coreStatus === "skipped" ? "Skipped" : "Skip"}</button></div>
-                </section>;
-              })}
-              <span className="core-page-status">Optional · your workout progress is unaffected if you skip core</span>
-            </article>}
+            {step.type === "core" && betweenCore && (() => {
+              const coreStatus = payload.coreStatus?.[startedAt + "-" + betweenCore[0]] || null;
+              return <article className="focused-core-options">
+                <div className="core-choice-intro"><span className="eyebrow">OPTIONAL CORE</span><strong>{betweenCore[0]}</strong><small>{betweenCore[1]}</small></div>
+                <section className={"core-break focused-core-card " + (coreStatus === "done" ? "core-done" : "")}>
+                  <div className="core-break-copy"><p>{betweenCore[2]}</p></div>
+                  <ExerciseGuide name={betweenCore[0]}/>
+                  <div className="core-actions"><button className={"core-action " + (coreStatus === "done" ? "selected" : "")} onClick={() => setCoreStatus(betweenCore[0], "done")}><Check size={16}/> {coreStatus === "done" ? "Done" : "Complete"}</button><button className={"core-action " + (coreStatus === "skipped" ? "selected" : "")} onClick={() => setCoreStatus(betweenCore[0], "skipped")}>{coreStatus === "skipped" ? "Skipped" : "Skip"}</button></div>
+                </section>
+                <span className="core-page-status">Optional · your workout progress is unaffected if you skip core</span>
+              </article>;
+            })()}
           </div>
 
         </section>;
