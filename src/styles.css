@@ -3819,3 +3819,15 @@ body:has(.workout-screen-shell) {
   .workout-screen-shell .exercise-completion-list { gap:7px 4px !important; }
   .workout-screen-shell .exercise-completion-list label { font-size:9px !important; }
 }
+
+
+.workout-screen-shell .exercise-metric-note {
+  min-height:58px !important;
+  align-content:center !important;
+  gap:4px !important;
+}
+.workout-screen-shell .exercise-metric-note strong {
+  color:#315b43 !important;
+  font-size:11px !important;
+  line-height:1.25 !important;
+}
