@@ -404,7 +404,7 @@ export default function App() {
   const activeWorkout = baseActiveWorkout && workoutMode === "bodyweight" && workoutId !== "E"
     ? { ...baseActiveWorkout, pairs: baseActiveWorkout.pairs.map(pair => pair.map(([name, detail]) => [BODYWEIGHT_SUBSTITUTIONS[name] || name, detail])) }
     : baseActiveWorkout;
-  function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
+  function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { if (workoutMode === "bodyweight") return baseName; const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
   const activePairOrder = activeWorkout
     ? (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0, 1, 2, 3]).slice(0, 3)
     : [];
