@@ -905,7 +905,7 @@ export default function App() {
     const slotKey = workoutId + "-p" + pairIndex + "-e" + exerciseIndex;
     const sharedName = sharedProgram.exerciseSwaps?.[slotKey] || name;
     const activeName = currentWorkoutSwaps[slotKey] || sharedName;
-    const count = Number((detail.match(/(\\d+)\\s+sets?/i) || [])[1]) || 4;
+    const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
     const suggestedWeight = lastUsedWeight(activeName);
     const tracking = currentWorkoutSets[activeName]?.enabled ? currentWorkoutSets[activeName] : {
       enabled: true,
@@ -923,15 +923,21 @@ export default function App() {
         </div>
         <ExerciseGuide name={activeName}/>
       </div>
-      <div className="exercise-completion-list">{tracking.sets.map((set,index)=><label key={index} className={set.completed ? "is-complete" : ""}><input type="checkbox" checked={set.completed} onChange={e => {
-        const checked = e.target.checked;
-        const nextSets = tracking.sets.map((item,i)=>i===index?{...item,completed:checked}:item);
-        setCurrentWorkoutSets(current=>({...current,[activeName]:{enabled:true,sets:nextSets}}));
-        const done = {...(payload.done || {})};
-        const key = exerciseKey(workoutId,pairIndex,exerciseIndex);
-        if (nextSets.every(item=>item.completed)) done[key]=true; else delete done[key];
-        save({...payload,done});
-      }}/><span>Set {index+1}</span></label>)}</div>
+      <div className="exercise-side-panel">
+        <div className="exercise-completion-list">{tracking.sets.map((set,index)=><label key={index} className={set.completed ? "is-complete" : ""}><input type="checkbox" checked={set.completed} onChange={e => {
+          const checked = e.target.checked;
+          const nextSets = tracking.sets.map((item,i)=>i===index?{...item,completed:checked}:item);
+          setCurrentWorkoutSets(current=>({...current,[activeName]:{enabled:true,sets:nextSets}}));
+          const done = {...(payload.done || {})};
+          const key = exerciseKey(workoutId,pairIndex,exerciseIndex);
+          if (nextSets.every(item=>item.completed)) done[key]=true; else delete done[key];
+          save({...payload,done});
+        }}/><span>Set {index+1}</span></label>)}</div>
+        <label className="exercise-primary-weight">
+          <span>{suggestedWeight !== "" ? "Last time: " + suggestedWeight + " " + exerciseMetric(activeName) : "Enter weight"}</span>
+          <div><input aria-label={activeName + " workout weight"} inputMode="decimal" placeholder="Weight" value={currentWorkoutWeights[activeName] ?? payload.weights?.[activeName] ?? suggestedWeight ?? ""} onChange={e=>updateWeight(activeName,e.target.value)} onBlur={e=>{const value=e.target.value;if(value!=="")save({...payload,weights:{...(payload.weights||{}),[activeName]:value}});}}/><b>{exerciseMetric(activeName)}</b></div>
+        </label>
+      </div>
     </div>;
   }
 
