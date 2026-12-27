@@ -3914,3 +3914,10 @@ body:has(.workout-screen-shell) {
 .home-workout-choice .home-workout-tile{width:100%}
 .bodyweight-start-button{justify-self:start;padding:5px 2px;border:0;background:none;color:var(--muted);font-size:10px;font-weight:750;text-align:left}
 .bodyweight-start-button:disabled{opacity:.45;cursor:default}
+
+
+.workout-mode-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:76px;margin:12px 0 18px;padding:14px 17px;border:1px solid #cbd7c8;border-radius:15px;background:#eaf1e7;color:var(--green);text-align:left;box-shadow:0 2px 5px rgba(23,59,45,.04)}
+.workout-mode-switch>span:first-child{display:grid;gap:5px;min-width:0}
+.workout-mode-switch strong{font-size:14px;font-weight:850}
+.workout-mode-switch small{font-size:11px;color:var(--muted);line-height:1.35}
+.workout-mode-switch-action{flex:none;padding:9px 11px;border-radius:9px;background:var(--green);color:white;font-size:10px;font-weight:850;letter-spacing:.04em}
