@@ -359,6 +359,7 @@ export default function App() {
 
   const week = person === "Test" ? (payload.week || 1) : sharedProgram.week;
   const activeWorkout = PROGRAM.find(w => w.id === workoutId) || (workoutId === "E" ? wildCardWorkout : null);
+  function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return currentWorkoutSwaps[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
   const activePairOrder = activeWorkout
     ? (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0, 1, 2, 3]).slice(0, 3)
     : [];
@@ -368,7 +369,8 @@ export default function App() {
     ? activeWorkout.pairs[bonusPairIndex].filter((_, ei) => payload.done?.[exerciseKey(workoutId, bonusPairIndex, ei)]).length
     : 0;
   const completedRequiredExercises = activeWorkout
-    ? activePairOrder.reduce((count, pairIndex) => count + activeWorkout.pairs[pairIndex].filter(([name], exerciseIndex) => {
+    ? activePairOrder.reduce((count, pairIndex) => count + activeWorkout.pairs[pairIndex].filter(([baseName], exerciseIndex) => {
+        const name = resolvedExerciseName(pairIndex, exerciseIndex, baseName);
         const tracking = currentWorkoutSets[name];
         return tracking?.enabled
           ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed)
@@ -674,7 +676,7 @@ export default function App() {
   function exerciseKey(id, pairIndex, exerciseIndex) { return `${id}-p${pairIndex}-e${exerciseIndex}`; }
 
   function toggleExercise(pairIndex, exerciseIndex) {
-    const key = exerciseKey(workoutId, pairIndex, exerciseIndex);
+    const key = exerciseKey(workoutId, resolvedPairIndex, resolvedExerciseIndex);
     const done = { ...(payload.done || {}) };
     done[key] = !done[key];
     save({ ...payload, done });
@@ -840,16 +842,16 @@ export default function App() {
       return { ...current, [name]: { enabled: true, sets: Array.from({ length: Math.min(count, 12) }, () => ({ weight: initialWeight, completed: false })) } };
     });
   }
-  function updateLiveSet(name, index, patch) {
+  function updateLiveSet(name, index, patch, pairIndex, exerciseIndex) {
     const entry = currentWorkoutSets[name];
     if (!entry?.enabled) return;
     const sets = entry.sets.map((set, i) => i === index ? { ...set, ...patch } : set);
     setCurrentWorkoutSets(current => ({ ...current, [name]: { ...current[name], sets } }));
     if (Object.prototype.hasOwnProperty.call(patch, "completed")) {
       const done = { ...(payload.done || {}) };
-      const pairIndex = activeWorkout?.pairs.findIndex(pair => pair.some(item => item[0] === name)) ?? -1;
-      const exerciseIndex = pairIndex >= 0 ? activeWorkout.pairs[pairIndex].findIndex(item => item[0] === name) : -1;
-      if (pairIndex >= 0 && exerciseIndex >= 0) {
+      const resolvedPairIndex = Number.isInteger(pairIndex) ? pairIndex : (activeWorkout?.pairs.findIndex(pair => pair.some(item => item[0] === name)) ?? -1);
+      const resolvedExerciseIndex = Number.isInteger(exerciseIndex) ? exerciseIndex : (resolvedPairIndex >= 0 ? activeWorkout.pairs[resolvedPairIndex].findIndex(item => item[0] === name) : -1);
+      if (resolvedPairIndex >= 0 && resolvedExerciseIndex >= 0) {
         const key = exerciseKey(workoutId, pairIndex, exerciseIndex);
         if (sets.every(set => set.completed)) done[key] = true;
         else delete done[key];
@@ -880,7 +882,7 @@ export default function App() {
         <label className="weight-input"><input aria-label={activeName + " workout weight " + exerciseMetric(name)} inputMode="decimal" placeholder="" value={currentWorkoutWeights[activeName] ?? ""} onChange={e => updateWeight(activeName,e.target.value)}/><span>{exerciseMetric(name)}</span></label>
         {suggestedWeight !== "" && <div className="last-weight-suggestion">Last time: {suggestedWeight} {exerciseMetric(name)}</div>}
       </div>
-      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}><label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(activeName,index,{completed:e.target.checked})}/><span>Set {index+1}</span></label>{individualWeights && <><input aria-label={activeName + " set " + (index+1) + " " + exerciseMetric(name)} inputMode="decimal" placeholder="Weight" value={set.weight} onChange={e => updateLiveSet(activeName,index,{weight:e.target.value})}/><span>{exerciseMetric(name)}</span></>}</div>)}</div>
+      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}><label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(activeName,index,{completed:e.target.checked},pairIndex,exerciseIndex)}/><span>Set {index+1}</span></label>{individualWeights && <><input aria-label={activeName + " set " + (index+1) + " " + exerciseMetric(name)} inputMode="decimal" placeholder="Weight" value={set.weight} onChange={e => updateLiveSet(activeName,index,{weight:e.target.value},pairIndex,exerciseIndex)}/><span>{exerciseMetric(name)}</span></>}</div>)}</div>
       <button type="button" className="individual-weight-toggle" aria-expanded={individualWeights} onClick={() => setCurrentWorkoutSets(current => ({ ...current, [name]: { ...tracking, individualWeights: !individualWeights } }))}>{individualWeights ? "Use one weight for all sets" : "Customize individual set weights"}</button>
       <ExerciseGuide name={activeName}/>
     </div>;
@@ -1115,13 +1117,15 @@ export default function App() {
         const isPair = step.type === "pair" || step.type === "bonus";
         const pair = isPair ? activeWorkout.pairs[step.pairIndex] : null;
         const pairComplete = isPair && pair.every(([name], ei) => {
-          const tracking = currentWorkoutSets[name];
+          const activeName = resolvedExerciseName(step.pairIndex, ei, name);
+          const tracking = currentWorkoutSets[activeName];
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         });
         const betweenCore = step.type === "core" ? CORE_BREAKS[step.coreIndex] : null;
         const drawerCore = isPair ? CORE_BREAKS[step.type === "bonus" ? coreOrder[5] : (coreOrder[step.displayIndex * 2] ?? coreOrder[0])] : null;
         const firstTwoRoundsComplete = isPair && step.type === "pair" && pair.every(([name]) => (currentWorkoutSets[name]?.sets || []).slice(0,2).length === 2 && currentWorkoutSets[name].sets.slice(0,2).every(set => set.completed));
-        const completedPairExercises = isPair ? pair.filter(([name], ei) => {
+        const completedPairExercises = isPair ? pair.filter(([baseName], ei) => {
+          const name = resolvedExerciseName(step.pairIndex, ei, baseName);
           const tracking = currentWorkoutSets[name];
           return tracking?.enabled ? tracking.sets.length > 0 && tracking.sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, step.pairIndex, ei)]);
         }).length : 0;
