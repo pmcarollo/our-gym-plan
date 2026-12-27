@@ -253,7 +253,7 @@ const EXERCISE_MUSCLES = {
   "Mountain climber":["Core","Conditioning"],"Bicycle crunch":["Core","Obliques"],
   "Heel taps":["Core","Obliques"],"Bear plank shoulder tap":["Core","Shoulders"],
   "Glute bridge march":["Glutes","Core"],"Weighted Russian twist":["Core","Obliques"],"DB floor press":["Chest","Triceps"],
-  "Cable chest fly":["Chest"],"Close-grip push-up":["Triceps","Chest"],
+  "Cable chest fly":["Chest"],"Cable chest press":["Chest","Triceps"],"Low-to-high cable fly":["Chest"],"High-to-low cable fly":["Chest"],"Single-arm cable row":["Back","Biceps"],"Wide-grip seated cable row":["Back","Biceps"],"Neutral-grip lat pulldown":["Back","Biceps"],"Close-grip lat pulldown":["Back","Biceps"],"Cable pullover":["Back"],"Arnold press":["Shoulders","Triceps"],"Cable lateral raise":["Shoulders"],"Cable rear-delt fly":["Shoulders","Back"],"Cable biceps curl":["Biceps"],"Overhead cable triceps extension":["Triceps"],"Single-arm cable triceps extension":["Triceps"],"Bulgarian split squat":["Quads","Glutes"],"Cable glute kickback":["Glutes"],"Cable pull-through":["Glutes","Hamstrings"],"Bodyweight squat":["Quads","Glutes"],"Reverse bodyweight lunge":["Quads","Glutes"],"Glute bridge":["Glutes"],"Single-leg glute bridge":["Glutes"],"Pike push-up":["Shoulders","Triceps"],"Diamond push-up":["Triceps","Chest"],"Inverted row":["Back","Biceps"],"Close-grip push-up":["Triceps","Chest"],
   "Smith machine bench press":["Chest","Triceps"],"Seated cable row":["Back","Biceps"],
   "Straight-arm pulldown":["Back"],"Reverse-grip lat pulldown":["Back","Biceps"],
   "Cable rear-delt row":["Back","Shoulders"],"DB split squat":["Quads","Glutes"],
@@ -275,7 +275,16 @@ function buildExerciseLibrary() {
   CORE_BREAKS.forEach(([name, prescription]) => add(name, prescription, "Optional core"));
   return [...items.values()].sort((a,b) => a.name.localeCompare(b.name));
 }
-const EXERCISE_LIBRARY = buildExerciseLibrary();
+const ADDITIONAL_EXERCISES = [
+  ["Cable chest press","Chest · 4 sets · 10 reps"],["Low-to-high cable fly","Chest · 4 sets · 12 reps"],["High-to-low cable fly","Chest · 4 sets · 12 reps"],
+  ["Single-arm cable row","Back · 4 sets · 10 each"],["Wide-grip seated cable row","Back · 4 sets · 10 reps"],["Neutral-grip lat pulldown","Back · 4 sets · 10 reps"],["Close-grip lat pulldown","Back · 4 sets · 10 reps"],["Cable pullover","Back · 4 sets · 12 reps"],
+  ["Arnold press","Shoulders · 4 sets · 10 reps"],["Cable lateral raise","Shoulders · 4 sets · 12 reps"],["Cable rear-delt fly","Shoulders · 4 sets · 12 reps"],
+  ["Cable biceps curl","Biceps · 4 sets · 10 reps"],["Overhead cable triceps extension","Triceps · 4 sets · 10 reps"],["Single-arm cable triceps extension","Triceps · 4 sets · 10 reps"],
+  ["Bulgarian split squat","Quads · 4 sets · 8 each"],["Cable glute kickback","Glutes · 4 sets · 12 each"],["Cable pull-through","Glutes · 4 sets · 10 reps"],
+  ["Bodyweight squat","Quads · 4 sets · 10 reps"],["Reverse bodyweight lunge","Quads · 4 sets · 10 each"],["Glute bridge","Glutes · 4 sets · 12 reps"],["Single-leg glute bridge","Glutes · 4 sets · 10 each"],["Pike push-up","Shoulders · 4 sets · 8 reps"],["Diamond push-up","Triceps · 4 sets · 8 reps"],["Inverted row","Back · 4 sets · 8 reps"]
+];
+const ADDITIONAL_EXERCISE_MUSCLES = {"Cable chest press":["Chest","Triceps"],"Low-to-high cable fly":["Chest"],"High-to-low cable fly":["Chest"],"Single-arm cable row":["Back","Biceps"],"Wide-grip seated cable row":["Back","Biceps"],"Neutral-grip lat pulldown":["Back","Biceps"],"Close-grip lat pulldown":["Back","Biceps"],"Cable pullover":["Back"],"Arnold press":["Shoulders","Triceps"],"Cable lateral raise":["Shoulders"],"Cable rear-delt fly":["Shoulders","Back"],"Cable biceps curl":["Biceps"],"Overhead cable triceps extension":["Triceps"],"Single-arm cable triceps extension":["Triceps"],"Bulgarian split squat":["Quads","Glutes"],"Cable glute kickback":["Glutes"],"Cable pull-through":["Glutes","Hamstrings"],"Bodyweight squat":["Quads","Glutes"],"Reverse bodyweight lunge":["Quads","Glutes"],"Glute bridge":["Glutes"],"Single-leg glute bridge":["Glutes"],"Pike push-up":["Shoulders","Triceps"],"Diamond push-up":["Triceps","Chest"],"Inverted row":["Back","Biceps"]};
+const EXERCISE_LIBRARY = [...buildExerciseLibrary(), ...ADDITIONAL_EXERCISES.map(([name,prescription]) => ({name,muscles:ADDITIONAL_EXERCISE_MUSCLES[name],prescriptions:[prescription],sources:["Exercise library"]}))].sort((a,b)=>a.name.localeCompare(b.name));
 const LIBRARY_FILTERS = ["All","Chest","Back","Shoulders","Biceps","Triceps","Quads","Hamstrings","Glutes","Calves","Core","Conditioning","Grip"];
 const LIBRARY_SOURCE_FILTERS = ["All","Upper Body 1","Lower Body","Upper Body 2","Full Body + Core","Bonus","Wild Card","Optional core"];
 
@@ -315,7 +324,7 @@ export default function App() {
   const [person, setPerson] = useState(() => localStorage.getItem(PERSON_KEY) || "");
   const [pin, setPin] = useState("");
   const [payload, setPayload] = useState(emptyPayload);
-  const [sharedProgram, setSharedProgram] = useState({ week: 1, supersetOrder: {}, coreOrder: {}, disabledExercises: [], rotation: {} });
+  const [sharedProgram, setSharedProgram] = useState({ week: 1, supersetOrder: {}, coreOrder: {}, disabledExercises: [], rotation: {}, exerciseSwaps: {} });
   const [screen, setScreen] = useState("home");
   const [libraryFilter, setLibraryFilter] = useState("All");
   const [librarySourceFilter, setLibrarySourceFilter] = useState("All");
@@ -337,6 +346,8 @@ export default function App() {
   const [stravaCopiedId, setStravaCopiedId] = useState(null);
   const [currentWorkoutWeights, setCurrentWorkoutWeights] = useState({});
   const [currentWorkoutSets, setCurrentWorkoutSets] = useState({});
+  const [currentWorkoutSwaps, setCurrentWorkoutSwaps] = useState({});
+  const [swapTarget, setSwapTarget] = useState(null);
   const [trackerModal, setTrackerModal] = useState(false);
   const [trackerNameDraft, setTrackerNameDraft] = useState("");
   const [progressTab, setProgressTab] = useState("overview");
@@ -606,6 +617,7 @@ export default function App() {
   }
 
   function startWorkout(id) {
+    setCurrentWorkoutSwaps({});
     const coreOrderKey = "w" + week + "-" + id;
     const workout = PROGRAM.find(item => item.id === id);
     const excludedNames = workout ? workout.pairs.flat().map(([name]) => name) : [];
@@ -705,7 +717,7 @@ export default function App() {
         const [name, prescription] = CORE_BREAKS[coreIndex];
         return { slot: index + 1, name, prescription, status: payload.coreStatus?.[startedAt + "-" + name] || "not recorded" };
       }),
-      exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([name, detail], exerciseIndex) => ({ name, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) })))
+      exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([baseName, detail], exerciseIndex) => { const slotKey = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; const name = currentWorkoutSwaps[slotKey] || sharedProgram.exerciseSwaps?.[slotKey] || baseName; return { name, originalName: baseName, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) }; }))
     }];
     const setWeights = Object.fromEntries(Object.entries(currentWorkoutSets).filter(([,entry]) => entry.enabled).map(([name,entry]) => [name, [...entry.sets].reverse().find(set => set.completed && set.weight !== "")?.weight || currentWorkoutWeights[name] || ""]));
     const weights = { ...(payload.weights || {}), ...currentWorkoutWeights, ...setWeights };
@@ -850,24 +862,27 @@ export default function App() {
     save({ ...payload, trackerPrefs });
     setTrackerNameDraft(trackerPrefs.name);
   }
-  function renderLiveExercise(name, detail) {
+  function renderLiveExercise(name, detail, pairIndex, exerciseIndex) {
+    const slotKey = `${workoutId}-p${pairIndex}-e${exerciseIndex}`;
+    const sharedName = sharedProgram.exerciseSwaps?.[slotKey] || name;
+    const activeName = currentWorkoutSwaps[slotKey] || sharedName;
     const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
-    const suggestedWeight = lastUsedWeight(name);
-    const tracking = currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name] : {
+    const suggestedWeight = lastUsedWeight(activeName);
+    const tracking = currentWorkoutSets[activeName]?.enabled ? currentWorkoutSets[activeName] : {
       enabled: true,
-      sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[name] || suggestedWeight || "", completed: false }))
+      sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[activeName] || suggestedWeight || "", completed: false }))
     };
     const completedSets = tracking.sets.filter(set => set.completed).length;
     const individualWeights = Boolean(tracking.individualWeights);
-    return <div className="exercise-row" key={name}>
-      <div className="exercise-name"><strong>{name}</strong><small>{detail}</small><span className="exercise-set-progress">{completedSets} of {tracking.sets.length} sets</span></div>
+    return <div className="exercise-row" key={slotKey}>
+      <div className="exercise-name"><strong>{activeName}</strong><small>{detail}</small><span className="exercise-set-progress">{completedSets} of {tracking.sets.length} sets</span><button type="button" className="exercise-swap-button" onClick={() => setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail})}>Swap exercise</button></div>
       <div className="workout-weight-entry">
-        <label className="weight-input"><input aria-label={name + " workout weight " + exerciseMetric(name)} inputMode="decimal" placeholder="" value={currentWorkoutWeights[name] ?? ""} onChange={e => updateWeight(name,e.target.value)}/><span>{exerciseMetric(name)}</span></label>
+        <label className="weight-input"><input aria-label={activeName + " workout weight " + exerciseMetric(name)} inputMode="decimal" placeholder="" value={currentWorkoutWeights[activeName] ?? ""} onChange={e => updateWeight(activeName,e.target.value)}/><span>{exerciseMetric(name)}</span></label>
         {suggestedWeight !== "" && <div className="last-weight-suggestion">Last time: {suggestedWeight} {exerciseMetric(name)}</div>}
       </div>
-      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}><label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(name,index,{completed:e.target.checked})}/><span>Set {index+1}</span></label>{individualWeights && <><input aria-label={name + " set " + (index+1) + " " + exerciseMetric(name)} inputMode="decimal" placeholder="Weight" value={set.weight} onChange={e => updateLiveSet(name,index,{weight:e.target.value})}/><span>{exerciseMetric(name)}</span></>}</div>)}</div>
+      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}><label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(activeName,index,{completed:e.target.checked})}/><span>Set {index+1}</span></label>{individualWeights && <><input aria-label={activeName + " set " + (index+1) + " " + exerciseMetric(name)} inputMode="decimal" placeholder="Weight" value={set.weight} onChange={e => updateLiveSet(activeName,index,{weight:e.target.value})}/><span>{exerciseMetric(name)}</span></>}</div>)}</div>
       <button type="button" className="individual-weight-toggle" aria-expanded={individualWeights} onClick={() => setCurrentWorkoutSets(current => ({ ...current, [name]: { ...tracking, individualWeights: !individualWeights } }))}>{individualWeights ? "Use one weight for all sets" : "Customize individual set weights"}</button>
-      <ExerciseGuide name={name}/>
+      <ExerciseGuide name={activeName}/>
     </div>;
   }
 
@@ -1140,7 +1155,7 @@ export default function App() {
           <div className="focused-workout-page" key={step.type + "-" + (step.pairIndex ?? step.coreIndex)}>
             {isPair && <article className={"superset-card focused-superset-card " + (pairComplete ? "pair-complete" : "") + (step.type === "bonus" ? " bonus-unlocked-card" : "")}>
               <header><div className="superset-heading-copy"><span className="pair-progress-label">{completedPairExercises} of 2 completed</span></div><div className="superset-header-actions"><button className={"pair-check " + (pairComplete ? "checked" : "")} onClick={() => togglePair(step.pairIndex)}>{pairComplete ? <><Check size={17}/> Done</> : "Complete pair"}</button>{<button className="core-option-button" onClick={() => setCoreDrawerOpen(true)}><Dumbbell size={16}/> Core Option</button>}</div></header>
-              {pair.map(([name,detail]) => renderLiveExercise(name,detail))}
+              {pair.map(([name,detail], exerciseIndex) => renderLiveExercise(name,detail,step.pairIndex,exerciseIndex))}
             </article>}
             {coreDrawerOpen && drawerCore && <div className="core-drawer-backdrop" role="presentation" onClick={() => setCoreDrawerOpen(false)}><section className="core-drawer" role="dialog" aria-modal="true" aria-labelledby="core-drawer-title" onClick={event => event.stopPropagation()}><div className="core-drawer-handle" /><header><div><Dumbbell size={20}/><strong id="core-drawer-title">Core Option</strong><span>Optional</span></div><button aria-label="Close core option" onClick={() => setCoreDrawerOpen(false)}>×</button></header><div className="core-drawer-exercise"><strong>{drawerCore[0]}</strong><span>1 set · {drawerCore[1]}</span><ExerciseGuide name={drawerCore[0]}/></div><button className="core-drawer-complete" onClick={() => { setCoreStatus(drawerCore[0], "done"); setCoreDrawerOpen(false); }}><Check size={18}/> Complete</button></section></div>}
             {step.type === "bonus-gate" && <button type="button" className="bonus-reveal-button bonus-reveal-page" onClick={() => setExpandedBonus(true)}><span className="bonus-sparkle" aria-hidden="true">✦ ✨ ✦</span><span>Feeling saucy?</span><strong>Unlock your bonus round <span aria-hidden="true">→</span></strong><small>Extra credit, completely optional. Your required workout is already done.</small></button>}
@@ -1181,6 +1196,7 @@ export default function App() {
         <div className="modal-actions"><button className="modal-cancel" onClick={() => setCompletionModal(false)}>Keep working out</button><button className="modal-confirm" onClick={completeWorkout}>Save workout</button></div>
       </section>
     </div>}
+    {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}><div className="eyebrow">EXERCISE ALTERNATIVES</div><h3 id="swap-title">Swap {swapTarget.currentName}</h3><p>Choose an exercise that trains the same muscle group.</p><div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle))).map(item => <button key={item.name} className="swap-candidate" onClick={() => { setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Permanent shared swap",onConfirm:() => { saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}}); setCurrentWorkoutSwaps(current => {const next={...current};delete next[swapTarget.slotKey];return next;}); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}); setNotice("Select Temporary swap or Permanent shared swap."); setCurrentWorkoutSwaps(current => ({...current,[swapTarget.slotKey]:item.name})); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}>{item.name}<small>{item.muscles.join(" · ")} · {item.sources.join(", ")}</small></button>)}</div><button className="modal-cancel" onClick={() => setSwapTarget(null)}>Cancel</button></section></div>}
     {activeModal && <div className="modal-backdrop" role="presentation" onClick={() => setActiveModal(null)}>
       <section className={`confirm-modal ${activeModal.destructive ? "confirm-modal-destructive" : ""}`} role="dialog" aria-modal="true" aria-labelledby="app-modal-title" aria-describedby="app-modal-description" onClick={e => e.stopPropagation()}>
         <div className="eyebrow">{activeModal.eyebrow}</div>
