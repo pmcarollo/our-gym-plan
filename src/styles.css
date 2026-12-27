@@ -3698,3 +3698,43 @@ body:has(.workout-screen-shell) {
  .workout-screen-shell .exercise-set-summary span { font-size:8px !important; }
  .set-editor-row { grid-template-columns:45px minmax(0,1fr) minmax(0,1fr) !important; gap:6px !important; padding:8px !important; }
 }
+
+
+/* Compact exercise layout: set check-offs run horizontally instead of consuming a tall side column. */
+.workout-screen-shell .exercise-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:7px !important;
+  padding:10px 0 !important;
+}
+.workout-screen-shell .exercise-name { gap:3px !important; }
+.workout-screen-shell .exercise-name > strong { font-size:14px !important; }
+.workout-screen-shell .exercise-name > small { font-size:10px !important; line-height:1.25 !important; }
+.workout-screen-shell .exercise-set-progress { font-size:9px !important; }
+.workout-screen-shell .exercise-actions { margin-top:3px !important; gap:6px !important; }
+.workout-screen-shell .exercise-action-button { min-height:30px !important; padding:4px 9px !important; font-size:10px !important; }
+.workout-screen-shell .exercise-completion-list {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  gap:8px 15px !important;
+  min-width:0 !important;
+  margin:2px 0 0 !important;
+}
+.workout-screen-shell .exercise-completion-list label {
+  display:inline-flex !important;
+  gap:5px !important;
+  font-size:10px !important;
+}
+.workout-screen-shell .exercise-completion-list input { width:16px !important; height:16px !important; }
+.workout-screen-shell .exercise-guide { margin-top:2px !important; }
+.set-editor-modal { gap:9px !important; padding:18px !important; }
+.set-editor-modal p { font-size:11px !important; }
+.set-editor-row { grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) !important; padding:8px !important; gap:7px !important; }
+.set-editor-row label { gap:3px !important; font-size:9px !important; }
+.set-editor-row input { min-height:39px !important; font-size:15px !important; }
+.set-editor-done { min-height:42px !important; }
+@media(max-width:390px) {
+  .workout-screen-shell .exercise-completion-list { gap:7px 10px !important; }
+  .workout-screen-shell .exercise-completion-list label { font-size:9px !important; }
+}
