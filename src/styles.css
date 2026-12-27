@@ -4173,3 +4173,88 @@ body:has(.workout-screen-shell) {
     padding:6px !important;
   }
 }
+
+
+/* Larger, forgiving touch targets without changing the compact card structure. */
+.workout-screen-shell .focused-superset-card .exercise-actions {
+  gap:6px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-action-button {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:36px !important;
+  padding:7px 12px !important;
+  border-radius:10px !important;
+  font-size:11px !important;
+  line-height:1 !important;
+  touch-action:manipulation;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list {
+  gap:5px 6px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list label {
+  display:flex !important;
+  align-items:center !important;
+  min-height:34px !important;
+  padding:3px 5px !important;
+  gap:6px !important;
+  border:1px solid #dce5da !important;
+  border-radius:9px !important;
+  background:#f8faf6 !important;
+  color:#526b59 !important;
+  font-size:10px !important;
+  font-weight:750 !important;
+  line-height:1 !important;
+  cursor:pointer !important;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list label:has(input:checked) {
+  border-color:#9eb9a0 !important;
+  background:#eaf2e7 !important;
+  color:#2f6848 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list input {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  display:grid !important;
+  place-content:center !important;
+  width:23px !important;
+  height:23px !important;
+  flex:0 0 23px !important;
+  margin:0 !important;
+  border:1.7px solid #aebcaf !important;
+  border-radius:7px !important;
+  background:#fff !important;
+  accent-color:#315b43 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list input:checked {
+  border-color:#315b43 !important;
+  background:#315b43 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list input:checked::after {
+  content:"" !important;
+  width:6px !important;
+  height:11px !important;
+  border:solid #fff !important;
+  border-width:0 2px 2px 0 !important;
+  transform:rotate(45deg) translate(-1px,-1px) !important;
+}
+@media(max-width:390px) {
+  .workout-screen-shell .focused-superset-card .exercise-completion-list label {
+    min-height:34px !important;
+    padding:3px 4px !important;
+    gap:4px !important;
+    font-size:9px !important;
+  }
+  .workout-screen-shell .focused-superset-card .exercise-completion-list input {
+    width:22px !important;
+    height:22px !important;
+    flex-basis:22px !important;
+  }
+  .workout-screen-shell .focused-superset-card .exercise-action-button {
+    min-height:36px !important;
+    padding:7px 10px !important;
+  }
+}
