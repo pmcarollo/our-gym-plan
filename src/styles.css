@@ -3880,3 +3880,31 @@ body:has(.workout-screen-shell) {
   order: 5;
   margin-top: 8px;
 }
+
+
+/* Use a two-column grid for completed exercise rows so set editor spans card */
+.scroll-screen-shell .exercise-row:has(.completed-set-editor) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: start !important;
+  width: 100% !important;
+}
+.scroll-screen-shell .exercise-row:has(.completed-set-editor) > .exercise-name {
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+.scroll-screen-shell .exercise-row:has(.completed-set-editor) > .weight-input {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+.scroll-screen-shell .exercise-row:has(.completed-set-editor) > .completed-set-editor {
+  grid-column: 1 / -1 !important;
+  grid-row: 2;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  justify-self: stretch !important;
+  box-sizing: border-box;
+}
