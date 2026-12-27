@@ -306,7 +306,7 @@ const ADDITIONAL_EXERCISES = [
   ["Bodyweight squat","Quads · 4 sets · 10 reps"],["Reverse bodyweight lunge","Quads · 4 sets · 10 each"],["Glute bridge","Glutes · 4 sets · 12 reps"],["Single-leg glute bridge","Glutes · 4 sets · 10 each"],["Pike push-up","Shoulders · 4 sets · 8 reps"],["Diamond push-up","Triceps · 4 sets · 8 reps"],["Inverted row","Back · 4 sets · 8 reps"],["Single-leg calf raise","Calves · 4 sets · 12 each"]
 ];
 const ADDITIONAL_EXERCISE_MUSCLES = {"Cable chest press":["Chest","Triceps"],"Low-to-high cable fly":["Chest"],"High-to-low cable fly":["Chest"],"Single-arm cable row":["Back","Biceps"],"Wide-grip seated cable row":["Back","Biceps"],"Neutral-grip lat pulldown":["Back","Biceps"],"Close-grip lat pulldown":["Back","Biceps"],"Cable pullover":["Back"],"Arnold press":["Shoulders","Triceps"],"Cable lateral raise":["Shoulders"],"Cable rear-delt fly":["Shoulders","Back"],"Cable biceps curl":["Biceps"],"Overhead cable triceps extension":["Triceps"],"Single-arm cable triceps extension":["Triceps"],"Bulgarian split squat":["Quads","Glutes"],"Cable glute kickback":["Glutes"],"Cable pull-through":["Glutes","Hamstrings"],"Bodyweight squat":["Quads","Glutes"],"Reverse bodyweight lunge":["Quads","Glutes"],"Glute bridge":["Glutes"],"Single-leg glute bridge":["Glutes"],"Pike push-up":["Shoulders","Triceps"],"Diamond push-up":["Triceps","Chest"],"Inverted row":["Back","Biceps"],"Single-leg calf raise":["Calves"]};
-const EXERCISE_LIBRARY = [...buildExerciseLibrary(), ...ADDITIONAL_EXERCISES.map(([name,prescription]) => ({name,muscles:ADDITIONAL_EXERCISE_MUSCLES[name],prescriptions:[prescription],sources:["Exercise library"]}))].sort((a,b)=>a.name.localeCompare(b.name));
+const EXERCISE_LIBRARY = [...buildExerciseLibrary(), ...ADDITIONAL_EXERCISES.map(([name,prescription]) => ({name,muscles:ADDITIONAL_EXERCISE_MUSCLES[name],prescriptions:[prescription],sources:["Exercise library"]})), ...BODYWEIGHT_EXERCISES.map(([name,muscles]) => ({name,muscles,prescriptions:["Bodyweight · 3 sets · 10–15 reps"],sources:["Bodyweight"]}))].filter((item,index,all)=>all.findIndex(candidate=>candidate.name===item.name)===index).sort((a,b)=>a.name.localeCompare(b.name));
 const BODYWEIGHT_SUBSTITUTIONS = {
   "DB bench press": "Push-up", "Lat pulldown": "Inverted row", "One-arm DB row": "Inverted row",
   "Rope triceps pressdown": "Diamond push-up", "Incline DB press": "Incline push-up",
@@ -323,6 +323,41 @@ const BODYWEIGHT_SUBSTITUTIONS = {
   "Pallof press": "Side plank", "Cable wood chop": "Bicycle crunch",
   "DB split squat": "Reverse bodyweight lunge"
 };
+
+const BODYWEIGHT_EXERCISES = [
+  ["Push-up",["Chest","Triceps","Shoulders"]],["Incline push-up",["Chest","Triceps","Shoulders"]],["Decline push-up",["Chest","Shoulders","Triceps"]],["Wide push-up",["Chest"]],["Close-grip push-up",["Triceps","Chest"]],["Staggered-hand push-up",["Chest","Triceps"]],["Pike push-up",["Shoulders","Triceps"]],["Shoulder-tap push-up",["Shoulders","Core"]],["Hindu push-up",["Shoulders","Chest","Triceps"]],
+  ["Prone W raise",["Back","Shoulders"]],["Reverse snow angel",["Back","Shoulders"]],["Superman pull-down",["Back"]],["Prone Y raise",["Back","Shoulders"]],["Prone T raise",["Back","Shoulders"]],["Swimmers",["Back","Glutes"]],["Self-resisted biceps curl",["Biceps"]],["Self-resisted hammer curl",["Biceps","Forearms"]],
+  ["Bodyweight squat",["Quads","Glutes"]],["Tempo squat",["Quads","Glutes"]],["Pause squat",["Quads","Glutes"]],["Reverse bodyweight lunge",["Quads","Glutes"]],["Forward lunge",["Quads","Glutes"]],["Lateral lunge",["Quads","Glutes"]],["Split squat",["Quads","Glutes"]],["Bulgarian split squat",["Quads","Glutes"]],["Single-leg sit-to-stand",["Quads","Glutes"]],["Step-up",["Quads","Glutes"]],["Single-leg Romanian deadlift",["Hamstrings","Glutes"]],["Good morning",["Hamstrings","Glutes"]],["Glute bridge",["Glutes","Hamstrings"]],["Single-leg glute bridge",["Glutes","Hamstrings"]],["Bridge march",["Glutes","Core"]],["Frog pump",["Glutes"]],["Donkey kick",["Glutes"]],["Fire hydrant",["Glutes"]],["Standing hip abduction",["Glutes"]],["Single-leg calf raise",["Calves"]],["Bent-knee calf raise",["Calves"]],
+  ["Dead bug",["Core"]],["Bird dog",["Core"]],["Hollow body hold",["Core"]],["Reverse crunch",["Core"]],["Bicycle crunch",["Core"]],["Heel taps",["Core"]],["Side plank",["Core","Obliques"]],["Plank shoulder tap",["Core","Shoulders"]],["Bear crawl",["Core","Shoulders"]],["Mountain climber",["Core","Conditioning"]],["Seated knee tuck",["Core"]],["Prone cobra hold",["Back","Core"]]
+];
+const BODYWEIGHT_POOLS = {
+  Chest:["Push-up","Incline push-up","Decline push-up","Wide push-up","Staggered-hand push-up","Hindu push-up"],
+  Back:["Prone W raise","Reverse snow angel","Superman pull-down","Prone Y raise","Prone T raise","Swimmers","Prone cobra hold"],
+  Shoulders:["Pike push-up","Shoulder-tap push-up","Hindu push-up","Prone Y raise","Reverse snow angel"],
+  Biceps:["Self-resisted biceps curl","Self-resisted hammer curl"],
+  Triceps:["Close-grip push-up","Diamond push-up","Incline push-up","Staggered-hand push-up"],
+  Quads:["Tempo squat","Pause squat","Reverse bodyweight lunge","Forward lunge","Lateral lunge","Split squat","Bulgarian split squat","Single-leg sit-to-stand","Step-up"],
+  Hamstrings:["Single-leg Romanian deadlift","Good morning","Single-leg glute bridge","Bridge march"],
+  Glutes:["Single-leg glute bridge","Bridge march","Frog pump","Donkey kick","Fire hydrant","Standing hip abduction","Bulgarian split squat"],
+  Calves:["Single-leg calf raise","Bent-knee calf raise"],
+  Core:["Dead bug","Bird dog","Hollow body hold","Reverse crunch","Bicycle crunch","Heel taps","Side plank","Plank shoulder tap","Bear crawl","Mountain climber","Seated knee tuck"]
+};
+const BODYWEIGHT_BY_NAME = Object.fromEntries(BODYWEIGHT_EXERCISES.map(([name,muscles]) => [name,muscles]));
+function bodyweightVersion(workout) {
+  const used = new Set();
+  const pairs = workout.pairs.map(pair => pair.map(([original, detail]) => {
+    const muscles = EXERCISE_MUSCLES[original] || ["Full body"];
+    const primary = muscles[0];
+    const candidates = [...(BODYWEIGHT_POOLS[primary] || BODYWEIGHT_POOLS.Core), ...Object.entries(BODYWEIGHT_POOLS).filter(([group]) => muscles.includes(group) && group !== primary).flatMap(([,items]) => items)];
+    const unique = [...new Set(candidates)].filter(name => !used.has(name));
+    const chosen = unique[0] || (BODYWEIGHT_POOLS[primary] || BODYWEIGHT_POOLS.Core).find(name => !used.has(name));
+    if (!chosen) throw new Error("Not enough unique bodyweight exercises for this workout.");
+    used.add(chosen);
+    return [chosen, detail];
+  }));
+  return { ...workout, pairs };
+}
+
 const LIBRARY_FILTERS = ["All","Chest","Back","Shoulders","Biceps","Triceps","Quads","Hamstrings","Glutes","Calves","Core","Conditioning","Grip"];
 const LIBRARY_SOURCE_FILTERS = ["All","Upper Body 1","Lower Body","Upper Body 2","Full Body + Core","Bonus","Wild Card","Optional core"];
 
@@ -402,7 +437,7 @@ export default function App() {
   const week = person === "Test" ? (payload.week || 1) : sharedProgram.week;
   const baseActiveWorkout = PROGRAM.find(w => w.id === workoutId) || (workoutId === "E" ? wildCardWorkout : null);
   const activeWorkout = baseActiveWorkout && workoutMode === "bodyweight" && workoutId !== "E"
-    ? { ...baseActiveWorkout, pairs: baseActiveWorkout.pairs.map(pair => pair.map(([name, detail]) => [BODYWEIGHT_SUBSTITUTIONS[name] || name, detail])) }
+    ? bodyweightVersion(baseActiveWorkout)
     : baseActiveWorkout;
   function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { if (workoutMode === "bodyweight") return baseName; const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
   const activePairOrder = activeWorkout
