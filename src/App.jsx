@@ -923,8 +923,7 @@ export default function App() {
   }
   function renderLiveExercise(name, detail, pairIndex, exerciseIndex) {
     const slotKey = workoutId + "-p" + pairIndex + "-e" + exerciseIndex;
-    const sharedName = sharedProgram.exerciseSwaps?.[slotKey] || name;
-    const activeName = currentWorkoutSwaps[slotKey] || sharedName;
+    const activeName = sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[slotKey] || sharedProgram.exerciseSwaps?.[slotKey] || name;
     const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
     const suggestedWeight = lastUsedWeight(activeName);
     const tracking = currentWorkoutSets[activeName]?.enabled ? currentWorkoutSets[activeName] : {
