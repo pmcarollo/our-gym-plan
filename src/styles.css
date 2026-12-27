@@ -3921,3 +3921,23 @@ body:has(.workout-screen-shell) {
 .workout-mode-switch strong{font-size:14px;font-weight:850}
 .workout-mode-switch small{font-size:11px;color:var(--muted);line-height:1.35}
 .workout-mode-switch-action{flex:none;padding:9px 11px;border-radius:9px;background:var(--green);color:white;font-size:10px;font-weight:850;letter-spacing:.04em}
+
+
+/* Compact workout mode control shares the existing title row */
+.workout-heading{align-items:center !important;gap:12px !important}
+.workout-heading>div{min-width:0;flex:1}
+.workout-mode-switch{display:flex !important;align-items:center;gap:7px !important;flex:none !important;width:auto !important;min-height:0 !important;margin:0 !important;padding:7px 9px !important;border:1px solid #cbd7c8 !important;border-radius:10px !important;background:#eaf1e7 !important;color:var(--green) !important;box-shadow:none !important}
+.workout-mode-switch>span{padding:0 !important;background:none !important;color:var(--green) !important;font-size:10px !important;font-weight:800 !important;letter-spacing:0 !important}
+.workout-mode-switch b{font-size:9px !important;font-weight:850 !important;white-space:nowrap}
+.workout-screen-shell .exercise-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;gap:16px !important}
+.workout-screen-shell .exercise-side-panel{min-width:0 !important;width:100% !important}
+.workout-screen-shell .exercise-completion-list{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:9px 10px !important}
+.workout-screen-shell .exercise-primary-weight{width:100% !important;min-width:0 !important}
+.workout-screen-shell .exercise-primary-weight input{min-width:0 !important;width:100% !important}
+@media(max-width:390px){
+  .workout-screen-shell .exercise-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;gap:9px !important}
+  .workout-screen-shell .exercise-completion-list{gap:7px 5px !important}
+  .workout-screen-shell .exercise-completion-list label{font-size:9px !important}
+  .workout-mode-switch{padding:6px 7px !important;gap:5px !important}
+  .workout-mode-switch>span{font-size:9px !important}
+}
