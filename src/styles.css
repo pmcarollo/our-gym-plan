@@ -3908,3 +3908,9 @@ body:has(.workout-screen-shell) {
   justify-self: stretch !important;
   box-sizing: border-box;
 }
+
+
+.home-workout-choice{display:grid;gap:6px;min-width:0}
+.home-workout-choice .home-workout-tile{width:100%}
+.bodyweight-start-button{justify-self:start;padding:5px 2px;border:0;background:none;color:var(--muted);font-size:10px;font-weight:750;text-align:left}
+.bodyweight-start-button:disabled{opacity:.45;cursor:default}
