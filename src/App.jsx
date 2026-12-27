@@ -372,6 +372,8 @@ export default function App() {
   const [currentWorkoutSets, setCurrentWorkoutSets] = useState({});
   const [currentWorkoutSwaps, setCurrentWorkoutSwaps] = useState({});
   const [swapTarget, setSwapTarget] = useState(null);
+  const [swapSearch, setSwapSearch] = useState("");
+  const [setEditorTarget, setSetEditorTarget] = useState(null);
   const [trackerModal, setTrackerModal] = useState(false);
   const [trackerNameDraft, setTrackerNameDraft] = useState("");
   const [progressTab, setProgressTab] = useState("overview");
@@ -888,29 +890,47 @@ export default function App() {
     save({ ...payload, trackerPrefs });
     setTrackerNameDraft(trackerPrefs.name);
   }
+  function openSetEditor(name, detail, pairIndex, exerciseIndex) {
+    const count = Number((detail.match(/(\\d+)\\s+sets?/i) || [])[1]) || 4;
+    setCurrentWorkoutSets(current => {
+      const existing = current[name];
+      if (existing?.enabled) return current;
+      const weight = currentWorkoutWeights[name] || lastUsedWeight(name) || "";
+      return { ...current, [name]: { enabled: true, sets: Array.from({length:Math.min(count,12)}, () => ({weight,reps:10,completed:false})) } };
+    });
+    setSetEditorTarget({name,detail,pairIndex,exerciseIndex});
+  }
   function renderLiveExercise(name, detail, pairIndex, exerciseIndex) {
     const slotKey = workoutId + "-p" + pairIndex + "-e" + exerciseIndex;
     const sharedName = sharedProgram.exerciseSwaps?.[slotKey] || name;
     const activeName = currentWorkoutSwaps[slotKey] || sharedName;
-    const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
+    const count = Number((detail.match(/(\\d+)\\s+sets?/i) || [])[1]) || 4;
     const suggestedWeight = lastUsedWeight(activeName);
     const tracking = currentWorkoutSets[activeName]?.enabled ? currentWorkoutSets[activeName] : {
       enabled: true,
       sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[activeName] || suggestedWeight || "", reps: 10, completed: false }))
     };
     const completedSets = tracking.sets.filter(set => set.completed).length;
+    const setSummary = tracking.sets.map(set => {
+      const weight = set.weight !== "" && set.weight != null ? set.weight + " " + exerciseMetric(activeName) : "";
+      return [set.reps ?? 10, "reps", weight].filter(Boolean).join(" ");
+    });
     return <div className="exercise-row" key={slotKey}>
-      <div className="exercise-name"><strong>{activeName}</strong><small>{detail}</small><span className="exercise-set-progress">{completedSets} of {tracking.sets.length} sets</span><button type="button" className="exercise-swap-button" onClick={() => setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail})}>Swap exercise</button></div>
-      <div className="workout-weight-entry">
-        <label className="weight-input"><input aria-label={activeName + " workout weight " + exerciseMetric(activeName)} inputMode="decimal" placeholder="Weight" value={currentWorkoutWeights[activeName] ?? ""} onChange={e => updateWeight(activeName,e.target.value)}/><span>{exerciseMetric(activeName)}</span></label>
-        {suggestedWeight !== "" && <div className="last-weight-suggestion">Last time: {suggestedWeight} {exerciseMetric(activeName)}</div>}
+      <div className="exercise-name">
+        <strong>{activeName}</strong>
+        <small>{detail}</small>
+        <span className="exercise-set-progress">{completedSets} of {tracking.sets.length} sets complete</span>
+        <div className="exercise-actions">
+          <button type="button" className="exercise-action-button" onClick={() => {setSwapSearch("");setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail});}}>Swap</button>
+          <button type="button" className="exercise-action-button" onClick={() => openSetEditor(activeName,detail,pairIndex,exerciseIndex)}>Edit sets</button>
+        </div>
+        <div className="exercise-set-summary">{setSummary.map((summary,index)=><span key={index}>Set {index+1}: {summary}</span>)}</div>
+        <ExerciseGuide name={activeName}/>
       </div>
-      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}>
-        <label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(activeName,index,{completed:e.target.checked},pairIndex,exerciseIndex)}/><span>Set {index+1}</span></label>
-        <details className="set-field-editor"><summary>{set.reps ?? 10} reps</summary><label>Reps<input aria-label={activeName + " set " + (index+1) + " reps"} inputMode="numeric" type="number" min="0" max="99" value={set.reps ?? 10} onChange={e => updateLiveSet(activeName,index,{reps:e.target.value},pairIndex,exerciseIndex)}/></label></details>
-        <details className="set-field-editor"><summary>{set.weight !== "" && set.weight != null ? set.weight + " " + exerciseMetric(activeName) : "Weight"}</summary><label>Weight<input aria-label={activeName + " set " + (index+1) + " weight"} inputMode="decimal" placeholder="Weight" value={set.weight ?? ""} onChange={e => updateLiveSet(activeName,index,{weight:e.target.value},pairIndex,exerciseIndex)}/></label></details>
-      </div>)}</div>
-      <ExerciseGuide name={activeName}/>
+      <div className="exercise-completion-list">{tracking.sets.map((set,index)=><label key={index} className={set.completed ? "is-complete" : ""}><input type="checkbox" checked={set.completed} onChange={e => {
+        if (!currentWorkoutSets[activeName]?.enabled) openSetEditor(activeName,detail,pairIndex,exerciseIndex);
+        updateLiveSet(activeName,index,{completed:e.target.checked},pairIndex,exerciseIndex);
+      }}/><span>Set {index+1}</span></label>)}</div>
     </div>;
   }
 
@@ -1226,7 +1246,17 @@ export default function App() {
         <div className="modal-actions"><button className="modal-cancel" onClick={() => setCompletionModal(false)}>Keep working out</button><button className="modal-confirm" onClick={completeWorkout}>Save workout</button></div>
       </section>
     </div>}
-    {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}><div className="eyebrow">EXERCISE ALTERNATIVES</div><h3 id="swap-title">Swap {swapTarget.currentName}</h3><p>Choose an exercise that trains the same muscle group.</p><div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle))).map(item => <button key={item.name} className="swap-candidate" onClick={() => { setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Make permanent for both",cancelLabel:"Keep temporary for this workout",onConfirm:() => { saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}}); setCurrentWorkoutSwaps(current => {const next={...current};delete next[swapTarget.slotKey];return next;}); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}); setNotice("Select Temporary swap or Permanent shared swap."); setCurrentWorkoutSwaps(current => ({...current,[swapTarget.slotKey]:item.name})); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}>{item.name}<small>{item.muscles.join(" · ")} · {item.sources.join(", ")}</small></button>)}</div><button className="modal-cancel" onClick={() => setSwapTarget(null)}>Cancel</button></section></div>}
+    {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}>
+      <div className="eyebrow">EXERCISE LIBRARY</div><h3 id="swap-title">Replace {swapTarget.currentName}</h3><p>Browse alternatives that train the same muscle groups.</p>
+      <input className="swap-search" type="search" placeholder="Search exercises…" value={swapSearch} onChange={e=>setSwapSearch(e.target.value)} autoFocus/>
+      <div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle)) && (item.name.toLowerCase().includes(swapSearch.toLowerCase()) || item.muscles.join(" ").toLowerCase().includes(swapSearch.toLowerCase()))).map(item => <button key={item.name} className="swap-candidate" onClick={() => {setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Make permanent for both",cancelLabel:"Keep temporary for this workout",onConfirm:() => {saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}});setCurrentWorkoutSwaps(current=>{const next={...current};delete next[swapTarget.slotKey];return next;});setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}});setNotice("Choose temporary or permanent swap.");setCurrentWorkoutSwaps(current=>({...current,[swapTarget.slotKey]:item.name}));setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}}><strong>{item.name}</strong><small>{item.muscles.join(" · ")}</small></button>)}
+      </div><button className="modal-cancel" onClick={()=>setSwapTarget(null)}>Cancel</button>
+    </section></div>}
+    {setEditorTarget && <div className="modal-backdrop set-editor-backdrop" role="presentation" onClick={()=>setSetEditorTarget(null)}><section className="confirm-modal set-editor-modal" role="dialog" aria-modal="true" aria-labelledby="set-editor-title" onClick={e=>e.stopPropagation()}>
+      <div className="eyebrow">SET DETAILS</div><h3 id="set-editor-title">{setEditorTarget.name}</h3><p>Adjust reps or weight for individual sets. Leave a field unchanged to use the standard prescription.</p>
+      <div className="set-editor-list">{(currentWorkoutSets[setEditorTarget.name]?.sets || []).map((set,index)=><div className="set-editor-row" key={index}><strong>Set {index+1}</strong><label>Reps<input type="number" min="0" max="99" inputMode="numeric" value={set.reps ?? 10} onChange={e=>updateLiveSet(setEditorTarget.name,index,{reps:e.target.value},setEditorTarget.pairIndex,setEditorTarget.exerciseIndex)}/></label><label>Weight ({exerciseMetric(setEditorTarget.name)})<input inputMode="decimal" value={set.weight ?? ""} placeholder="—" onChange={e=>updateLiveSet(setEditorTarget.name,index,{weight:e.target.value},setEditorTarget.pairIndex,setEditorTarget.exerciseIndex)}/></label></div>)}</div>
+      <button className="modal-confirm set-editor-done" onClick={()=>setSetEditorTarget(null)}>Done</button>
+    </section></div>}
     {activeModal && <div className="modal-backdrop" role="presentation" onClick={() => setActiveModal(null)}>
       <section className={`confirm-modal ${activeModal.destructive ? "confirm-modal-destructive" : ""}`} role="dialog" aria-modal="true" aria-labelledby="app-modal-title" aria-describedby="app-modal-description" onClick={e => e.stopPropagation()}>
         <div className="eyebrow">{activeModal.eyebrow}</div>
