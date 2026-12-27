@@ -3831,3 +3831,25 @@ body:has(.workout-screen-shell) {
   font-size:11px !important;
   line-height:1.25 !important;
 }
+
+
+.swap-search-actions {
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  min-width:0 !important;
+}
+.swap-search-actions .swap-search { flex:1 1 auto !important; min-width:0 !important; }
+.swap-search-trigger,
+.swap-search-done {
+  min-height:42px !important;
+  padding:8px 13px !important;
+  border:1px solid #d7e1d5 !important;
+  border-radius:10px !important;
+  background:#f7faf5 !important;
+  color:#315b43 !important;
+  font-size:12px !important;
+  font-weight:750 !important;
+}
+.swap-search-trigger { width:100% !important; text-align:left !important; }
+.swap-search-done { flex:0 0 auto !important; }
