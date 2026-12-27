@@ -465,6 +465,27 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, person]);
 
+  // Keep the in-progress shared workout in sync while both profiles are training.
+  useEffect(() => {
+    if (!token || !person || person === "Test" || screen !== "workout") return;
+    const syncSharedWorkout = async () => {
+      try {
+        const result = await api("load", { token, profile: "Paul" });
+        const paulPayload = result.profiles?.find(p => p.profile === "Paul")?.payload || {};
+        const shared = paulPayload.sharedProgram || {};
+        setSharedProgram(current => ({
+          ...current,
+          temporaryExerciseSwaps: shared.temporaryExerciseSwaps || {},
+          exerciseSwaps: shared.exerciseSwaps || current.exerciseSwaps || {}
+        }));
+      } catch {
+        // Keep the last known shared state if a background refresh fails.
+      }
+    };
+    const timer = window.setInterval(syncSharedWorkout, 4000);
+    return () => window.clearInterval(timer);
+  }, [token, person, screen]);
+
   useEffect(() => {
     if (!person) return;
     try {
