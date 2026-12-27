@@ -4090,3 +4090,86 @@ body:has(.workout-screen-shell) {
 .workout-screen-shell .focused-superset-card .exercise-guide-row .exercise-guide {
   width:100% !important;
 }
+
+
+/* Compact focused workout: sets and weight share one horizontal tracking row. */
+.workout-screen-shell .focused-superset-card .exercise-row {
+  row-gap:6px !important;
+  padding:7px 0 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-name {
+  gap:3px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-name > strong {
+  font-size:14px !important;
+  line-height:1.15 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-name > small,
+.workout-screen-shell .focused-superset-card .exercise-set-progress {
+  font-size:9px !important;
+  line-height:1.15 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-actions {
+  margin-top:2px !important;
+  gap:6px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-action-button {
+  min-height:28px !important;
+  padding:4px 9px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-side-panel {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  align-items:center !important;
+  gap:8px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-content:center !important;
+  gap:5px 7px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list label {
+  min-height:26px !important;
+  gap:4px !important;
+  font-size:9px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list input {
+  width:19px !important;
+  height:19px !important;
+  flex:0 0 19px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-primary-weight {
+  min-height:0 !important;
+  align-self:stretch !important;
+  align-content:center !important;
+  gap:4px !important;
+  padding:7px 8px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-primary-weight > span {
+  font-size:9px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-primary-weight input {
+  min-height:34px !important;
+  font-size:14px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-guide-row {
+  margin-top:0 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-guide {
+  margin-top:0 !important;
+}
+@media(max-width:390px) {
+  .workout-screen-shell .focused-superset-card .exercise-side-panel {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    gap:6px !important;
+  }
+  .workout-screen-shell .focused-superset-card .exercise-completion-list {
+    gap:4px 5px !important;
+  }
+  .workout-screen-shell .focused-superset-card .exercise-completion-list label {
+    font-size:8px !important;
+  }
+  .workout-screen-shell .focused-superset-card .exercise-primary-weight {
+    padding:6px !important;
+  }
+}
