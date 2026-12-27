@@ -332,8 +332,9 @@ function bodyweightVersion(workout) {
     const primary = muscles[0];
     const candidates = [...(BODYWEIGHT_POOLS[primary] || BODYWEIGHT_POOLS.Core), ...Object.entries(BODYWEIGHT_POOLS).filter(([group]) => muscles.includes(group) && group !== primary).flatMap(([,items]) => items)];
     const unique = [...new Set(candidates)].filter(name => !used.has(name));
-    const chosen = unique[0] || (BODYWEIGHT_POOLS[primary] || BODYWEIGHT_POOLS.Core).find(name => !used.has(name));
-    if (!chosen) throw new Error("Not enough unique bodyweight exercises for this workout.");
+    // Prefer a fresh movement, but reuse a valid bodyweight movement rather than
+    // allowing a small substitution pool to crash the active workout render.
+    const chosen = unique[0] || candidates[0] || BODYWEIGHT_POOLS.Core[0] || "Bodyweight squat";
     used.add(chosen);
     return [chosen, detail];
   }));
