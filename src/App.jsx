@@ -247,13 +247,11 @@ const EXERCISE_GUIDES = {
 };
 
 const EXERCISE_METRICS = {
-  "Push-up": "reps", "Incline push-up": "reps", "Close-grip push-up": "reps",
-  "Dead bug": "reps", "Pallof press": "reps", "Cable wood chop": "reps",
-  "Reverse crunch": "reps", "Bird dog": "reps", "Mountain climber": "reps",
-  "Bicycle crunch": "reps", "Heel taps": "reps", "Bear plank shoulder tap": "reps",
-  "Glute bridge march": "reps", "Weighted Russian twist": "reps",
-  "Front plank": "sec", "Side plank": "sec", "Rower sprint": "sec",
-  "Bike sprint": "sec", "Incline treadmill walk": "sec", "Elliptical intervals": "sec"
+  "Push-up": "reps", "Incline push-up": "reps", "Close-grip push-up": "reps", "Pike push-up": "reps", "Diamond push-up": "reps",
+  "Bodyweight squat": "reps", "Reverse bodyweight lunge": "reps", "Glute bridge": "reps", "Single-leg glute bridge": "reps", "Inverted row": "reps",
+  "Dead bug": "reps", "Reverse crunch": "reps", "Bird dog": "reps", "Mountain climber": "reps",
+  "Bicycle crunch": "reps", "Heel taps": "reps", "Bear plank shoulder tap": "reps", "Glute bridge march": "reps",
+  "Front plank": "sec", "Side plank": "sec", "Rower sprint": "sec", "Bike sprint": "sec", "Incline treadmill walk": "sec", "Elliptical intervals": "sec"
 };
 const exerciseMetric = name => EXERCISE_METRICS[name] || "lb";
 
@@ -933,10 +931,10 @@ export default function App() {
           if (nextSets.every(item=>item.completed)) done[key]=true; else delete done[key];
           save({...payload,done});
         }}/><span>Set {index+1}</span></label>)}</div>
-        <label className="exercise-primary-weight">
-          <span>{suggestedWeight !== "" ? "Last time: " + suggestedWeight + " " + exerciseMetric(activeName) : "Enter weight"}</span>
-          <div><input aria-label={activeName + " workout weight"} inputMode="decimal" placeholder="Weight" value={currentWorkoutWeights[activeName] ?? payload.weights?.[activeName] ?? suggestedWeight ?? ""} onChange={e=>updateWeight(activeName,e.target.value)} onBlur={e=>{const value=e.target.value;if(value!=="")save({...payload,weights:{...(payload.weights||{}),[activeName]:value}});}}/><b>{exerciseMetric(activeName)}</b></div>
-        </label>
+        {exerciseMetric(activeName) === "lb" ? <label className="exercise-primary-weight">
+          <span>{suggestedWeight !== "" ? "Last time: " + suggestedWeight + " lb" : "Enter weight · lb"}</span>
+          <div><input aria-label={activeName + " workout weight in pounds"} inputMode="decimal" placeholder="Weight (lb)" value={currentWorkoutWeights[activeName] ?? payload.weights?.[activeName] ?? suggestedWeight ?? ""} onChange={e=>updateWeight(activeName,e.target.value)} onBlur={e=>{const value=e.target.value;if(value!=="")save({...payload,weights:{...(payload.weights||{}),[activeName]:value}});}}/><b>lb</b></div>
+        </label> : <div className="exercise-primary-weight exercise-metric-note"><span>Tracking</span><strong>{exerciseMetric(activeName) === "sec" ? "Duration · seconds" : "Reps · no added weight"}</strong></div>}
       </div>
     </div>;
   }
