@@ -1021,7 +1021,6 @@ export default function App() {
           <button type="button" className="exercise-action-button" onClick={() => {setSwapSearch("");setSwapSearchOpen(false);setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail});}}>Swap</button>
           <button type="button" className="exercise-action-button" onClick={() => openSetEditor(activeName,detail,pairIndex,exerciseIndex)}>Edit sets</button>
         </div>
-        <ExerciseGuide name={activeName}/>
       </div>
       <div className="exercise-side-panel">
         <div className="exercise-completion-list">{tracking.sets.map((set,index)=><label key={index} className={set.completed ? "is-complete" : ""}><input type="checkbox" checked={set.completed} onChange={e => {
@@ -1038,6 +1037,7 @@ export default function App() {
           <div><input aria-label={activeName + " workout weight in pounds"} inputMode="decimal" placeholder="Weight (lb)" value={currentWorkoutWeights[activeName] ?? payload.weights?.[activeName] ?? suggestedWeight ?? ""} onChange={e=>updateWeight(activeName,e.target.value)} onBlur={e=>{const value=e.target.value;if(value!=="")save({...payload,weights:{...(payload.weights||{}),[activeName]:value}});}}/><b>lb</b></div>
         </label> : <div className="exercise-primary-weight exercise-metric-note"><span>Tracking</span><strong>{exerciseMetric(activeName) === "sec" ? "Duration · seconds" : "Reps · no added weight"}</strong></div>}
       </div>
+      <div className="exercise-guide-row"><ExerciseGuide name={activeName}/></div>
     </div>;
   }
 
