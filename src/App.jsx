@@ -549,7 +549,7 @@ export default function App() {
       });
       return changed ? next : current;
     });
-  }, [startedAt, workoutId, wildCardWorkout]);
+  }, [startedAt, workoutId, workoutMode, wildCardWorkout]);
 
   async function loadProfile() {
     try {
