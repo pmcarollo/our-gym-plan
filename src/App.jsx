@@ -303,10 +303,26 @@ const ADDITIONAL_EXERCISES = [
   ["Arnold press","Shoulders · 4 sets · 10 reps"],["Cable lateral raise","Shoulders · 4 sets · 12 reps"],["Cable rear-delt fly","Shoulders · 4 sets · 12 reps"],
   ["Cable biceps curl","Biceps · 4 sets · 10 reps"],["Overhead cable triceps extension","Triceps · 4 sets · 10 reps"],["Single-arm cable triceps extension","Triceps · 4 sets · 10 reps"],
   ["Bulgarian split squat","Quads · 4 sets · 8 each"],["Cable glute kickback","Glutes · 4 sets · 12 each"],["Cable pull-through","Glutes · 4 sets · 10 reps"],
-  ["Bodyweight squat","Quads · 4 sets · 10 reps"],["Reverse bodyweight lunge","Quads · 4 sets · 10 each"],["Glute bridge","Glutes · 4 sets · 12 reps"],["Single-leg glute bridge","Glutes · 4 sets · 10 each"],["Pike push-up","Shoulders · 4 sets · 8 reps"],["Diamond push-up","Triceps · 4 sets · 8 reps"],["Inverted row","Back · 4 sets · 8 reps"]
+  ["Bodyweight squat","Quads · 4 sets · 10 reps"],["Reverse bodyweight lunge","Quads · 4 sets · 10 each"],["Glute bridge","Glutes · 4 sets · 12 reps"],["Single-leg glute bridge","Glutes · 4 sets · 10 each"],["Pike push-up","Shoulders · 4 sets · 8 reps"],["Diamond push-up","Triceps · 4 sets · 8 reps"],["Inverted row","Back · 4 sets · 8 reps"],["Single-leg calf raise","Calves · 4 sets · 12 each"]
 ];
-const ADDITIONAL_EXERCISE_MUSCLES = {"Cable chest press":["Chest","Triceps"],"Low-to-high cable fly":["Chest"],"High-to-low cable fly":["Chest"],"Single-arm cable row":["Back","Biceps"],"Wide-grip seated cable row":["Back","Biceps"],"Neutral-grip lat pulldown":["Back","Biceps"],"Close-grip lat pulldown":["Back","Biceps"],"Cable pullover":["Back"],"Arnold press":["Shoulders","Triceps"],"Cable lateral raise":["Shoulders"],"Cable rear-delt fly":["Shoulders","Back"],"Cable biceps curl":["Biceps"],"Overhead cable triceps extension":["Triceps"],"Single-arm cable triceps extension":["Triceps"],"Bulgarian split squat":["Quads","Glutes"],"Cable glute kickback":["Glutes"],"Cable pull-through":["Glutes","Hamstrings"],"Bodyweight squat":["Quads","Glutes"],"Reverse bodyweight lunge":["Quads","Glutes"],"Glute bridge":["Glutes"],"Single-leg glute bridge":["Glutes"],"Pike push-up":["Shoulders","Triceps"],"Diamond push-up":["Triceps","Chest"],"Inverted row":["Back","Biceps"]};
+const ADDITIONAL_EXERCISE_MUSCLES = {"Cable chest press":["Chest","Triceps"],"Low-to-high cable fly":["Chest"],"High-to-low cable fly":["Chest"],"Single-arm cable row":["Back","Biceps"],"Wide-grip seated cable row":["Back","Biceps"],"Neutral-grip lat pulldown":["Back","Biceps"],"Close-grip lat pulldown":["Back","Biceps"],"Cable pullover":["Back"],"Arnold press":["Shoulders","Triceps"],"Cable lateral raise":["Shoulders"],"Cable rear-delt fly":["Shoulders","Back"],"Cable biceps curl":["Biceps"],"Overhead cable triceps extension":["Triceps"],"Single-arm cable triceps extension":["Triceps"],"Bulgarian split squat":["Quads","Glutes"],"Cable glute kickback":["Glutes"],"Cable pull-through":["Glutes","Hamstrings"],"Bodyweight squat":["Quads","Glutes"],"Reverse bodyweight lunge":["Quads","Glutes"],"Glute bridge":["Glutes"],"Single-leg glute bridge":["Glutes"],"Pike push-up":["Shoulders","Triceps"],"Diamond push-up":["Triceps","Chest"],"Inverted row":["Back","Biceps"],"Single-leg calf raise":["Calves"]};
 const EXERCISE_LIBRARY = [...buildExerciseLibrary(), ...ADDITIONAL_EXERCISES.map(([name,prescription]) => ({name,muscles:ADDITIONAL_EXERCISE_MUSCLES[name],prescriptions:[prescription],sources:["Exercise library"]}))].sort((a,b)=>a.name.localeCompare(b.name));
+const BODYWEIGHT_SUBSTITUTIONS = {
+  "DB bench press": "Push-up", "Lat pulldown": "Inverted row", "One-arm DB row": "Inverted row",
+  "Rope triceps pressdown": "Diamond push-up", "Incline DB press": "Incline push-up",
+  "Overhead DB triceps extension": "Diamond push-up", "Goblet squat": "Bodyweight squat",
+  "DB Romanian deadlift": "Single-leg glute bridge", "Leg press": "Reverse bodyweight lunge",
+  "Seated hamstring curl": "Glute bridge", "Standing calf raise": "Single-leg calf raise",
+  "DB hip thrust": "Glute bridge", "Reverse lunge": "Reverse bodyweight lunge",
+  "Leg extension": "Bodyweight squat", "Seated DB shoulder press": "Pike push-up",
+  "Chest-supported DB row": "Inverted row", "DB lateral raise": "Pike push-up",
+  "Hammer curl": "Inverted row", "Face pull": "Inverted row",
+  "Alternating DB curl": "Inverted row", "Rear delt fly": "Inverted row",
+  "Incline DB curl": "Inverted row", "DB step-up": "Reverse bodyweight lunge",
+  "Smith machine bench press": "Push-up", "DB deadlift": "Single-leg glute bridge",
+  "Pallof press": "Side plank", "Cable wood chop": "Bicycle crunch",
+  "DB split squat": "Reverse bodyweight lunge"
+};
 const LIBRARY_FILTERS = ["All","Chest","Back","Shoulders","Biceps","Triceps","Quads","Hamstrings","Glutes","Calves","Core","Conditioning","Grip"];
 const LIBRARY_SOURCE_FILTERS = ["All","Upper Body 1","Lower Body","Upper Body 2","Full Body + Core","Bonus","Wild Card","Optional core"];
 
@@ -353,6 +369,7 @@ export default function App() {
   const [librarySearch, setLibrarySearch] = useState("");
   const [libraryMessage, setLibraryMessage] = useState("");
   const [workoutId, setWorkoutId] = useState("");
+  const [workoutMode, setWorkoutMode] = useState("gym");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -383,7 +400,10 @@ export default function App() {
   const viewedSession = (payload.sessions || []).find(session => session.id === viewSessionId) || null;
 
   const week = person === "Test" ? (payload.week || 1) : sharedProgram.week;
-  const activeWorkout = PROGRAM.find(w => w.id === workoutId) || (workoutId === "E" ? wildCardWorkout : null);
+  const baseActiveWorkout = PROGRAM.find(w => w.id === workoutId) || (workoutId === "E" ? wildCardWorkout : null);
+  const activeWorkout = baseActiveWorkout && workoutMode === "bodyweight" && workoutId !== "E"
+    ? { ...baseActiveWorkout, pairs: baseActiveWorkout.pairs.map(pair => pair.map(([name, detail]) => [BODYWEIGHT_SUBSTITUTIONS[name] || name, detail])) }
+    : baseActiveWorkout;
   function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
   const activePairOrder = activeWorkout
     ? (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0, 1, 2, 3]).slice(0, 3)
@@ -510,9 +530,9 @@ export default function App() {
   useEffect(() => {
     if (!person) return;
     if (startedAt && workoutId) {
-      localStorage.setItem(draftKey(person), JSON.stringify({ workoutId, startedAt, workoutDate, workoutTime, workoutSnapshot: wildCardWorkout, currentWorkoutWeights, currentWorkoutSets, activeWorkoutStep }));
+      localStorage.setItem(draftKey(person), JSON.stringify({ workoutId, workoutMode, startedAt, workoutDate, workoutTime, workoutSnapshot: wildCardWorkout, currentWorkoutWeights, currentWorkoutSets, activeWorkoutStep }));
     }
-  }, [person, workoutId, startedAt, workoutDate, workoutTime, wildCardWorkout, currentWorkoutWeights, currentWorkoutSets, activeWorkoutStep]);
+  }, [person, workoutId, workoutMode, startedAt, workoutDate, workoutTime, wildCardWorkout, currentWorkoutWeights, currentWorkoutSets, activeWorkoutStep]);
 
   // Every exercise starts with individually trackable sets; older saved drafts are upgraded in place.
   useEffect(() => {
@@ -664,7 +684,8 @@ export default function App() {
     return CORE_BREAKS.map((item, i) => i).filter(i => !disabled.includes(CORE_BREAKS[i][0]) && !excludedNames.includes(CORE_BREAKS[i][0]));
   }
 
-  function startWorkout(id) {
+  function startWorkout(id, mode = "gym") {
+    setWorkoutMode(mode);
     const coreOrderKey = "w" + week + "-" + id;
     const workout = PROGRAM.find(item => item.id === id);
     const excludedNames = workout ? workout.pairs.flat().map(([name]) => name) : [];
@@ -756,7 +777,7 @@ export default function App() {
     const finish = new Date(`${workoutDate}T${workoutTime}:00`);
     const completedAt = Number.isNaN(finish.getTime()) ? new Date().toISOString() : finish.toISOString();
     const sessions = [...(payload.sessions || []), {
-      id: crypto.randomUUID(), workoutId, workoutName: activeWorkout.name, week, profile: person,
+      id: crypto.randomUUID(), workoutId, workoutMode, workoutName: activeWorkout.name, week, profile: person,
       startedAt: startedAt || completedAt, completedAt, workoutDate,
       bonusPerformed: activeWorkout.pairs[(sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3]].every((_, exerciseIndex) => Boolean(payload.done?.[exerciseKey(workoutId, (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3], exerciseIndex)])),
       bonusDone: activeWorkout.pairs[(sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3]].every((_, exerciseIndex) => Boolean(payload.done?.[exerciseKey(workoutId, (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0,1,2,3])[3], exerciseIndex)])),
@@ -764,7 +785,7 @@ export default function App() {
         const [name, prescription] = CORE_BREAKS[coreIndex];
         return { slot: index + 1, name, prescription, status: payload.coreStatus?.[startedAt + "-" + name] || "not recorded" };
       }),
-      exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([baseName, detail], exerciseIndex) => { const slotKey = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; const name = sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[slotKey] || sharedProgram.exerciseSwaps?.[slotKey] || baseName; return { name, originalName: baseName, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) }; }))
+      exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([baseName, detail], exerciseIndex) => { const slotKey = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; const name = workoutMode === "bodyweight" ? baseName : (sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[slotKey] || sharedProgram.exerciseSwaps?.[slotKey] || baseName); return { name, originalName: baseName, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) }; }))
     }];
     const setWeights = Object.fromEntries(Object.entries(currentWorkoutSets).filter(([,entry]) => entry.enabled).map(([name,entry]) => [name, [...entry.sets].reverse().find(set => set.completed && set.weight !== "")?.weight || currentWorkoutWeights[name] || ""]));
     const weights = { ...(payload.weights || {}), ...currentWorkoutWeights, ...setWeights };
@@ -1068,11 +1089,14 @@ export default function App() {
       <div className="home-section-heading"><div><div className="eyebrow">THE ROTATION</div><h3>Your workouts</h3></div><span>A – D</span></div>
       <section className={`home-workout-grid ${startedAt && workoutId ? "has-active-workout" : ""}`}>{orderedWorkouts.map(w => {
         const done = payload.sessions.find(s => s.workoutId === w.id && s.week === week);
-        return <button className={`home-workout-tile ${done ? "is-complete" : ""}`} key={w.id} disabled={Boolean(startedAt)} onClick={() => done ? openCompletedWorkout(done) : startWorkout(w.id)}>
-          <span className="home-tile-top"><b>{done ? <Check size={17}/> : w.id}</b><span>{done ? "DONE" : "WORKOUT"}</span></span>
-          <strong>{w.name}</strong><small>{done ? "Completed · View details" : w.focus}</small>
-          <span className="home-tile-arrow">{done ? <Check size={16}/> : <ArrowRight size={16}/>}</span>
-        </button>;
+        return <div className="home-workout-choice" key={w.id}>
+          <button className={`home-workout-tile ${done ? "is-complete" : ""}`} disabled={Boolean(startedAt)} onClick={() => done ? openCompletedWorkout(done) : startWorkout(w.id, "gym")}>
+            <span className="home-tile-top"><b>{done ? <Check size={17}/> : w.id}</b><span>{done ? "DONE" : "WORKOUT"}</span></span>
+            <strong>{w.name}</strong><small>{done ? "Completed · View details" : w.focus}</small>
+            <span className="home-tile-arrow">{done ? <Check size={16}/> : <ArrowRight size={16}/>}</span>
+          </button>
+          {!done && <button className="bodyweight-start-button" disabled={Boolean(startedAt)} onClick={() => startWorkout(w.id, "bodyweight")}>Use bodyweight version</button>}
+        </div>;
       })}</section>
       <section className="home-wild-card">
         <span className="home-wild-icon">✦</span><div className="home-wild-copy"><strong>Wild Card</strong><small>Mix it up with a bonus full-body session</small></div>
