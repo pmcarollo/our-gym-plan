@@ -371,6 +371,7 @@ export default function App() {
   const [currentWorkoutSwaps, setCurrentWorkoutSwaps] = useState({});
   const [swapTarget, setSwapTarget] = useState(null);
   const [swapSearch, setSwapSearch] = useState("");
+  const [swapSearchOpen, setSwapSearchOpen] = useState(false);
   const [setEditorTarget, setSetEditorTarget] = useState(null);
   const [trackerModal, setTrackerModal] = useState(false);
   const [trackerNameDraft, setTrackerNameDraft] = useState("");
@@ -916,7 +917,7 @@ export default function App() {
         <small>{detail}</small>
         <span className="exercise-set-progress">{completedSets} of {tracking.sets.length} sets complete</span>
         <div className="exercise-actions">
-          <button type="button" className="exercise-action-button" onClick={() => {setSwapSearch("");setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail});}}>Swap</button>
+          <button type="button" className="exercise-action-button" onClick={() => {setSwapSearch("");setSwapSearchOpen(false);setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail});}}>Swap</button>
           <button type="button" className="exercise-action-button" onClick={() => openSetEditor(activeName,detail,pairIndex,exerciseIndex)}>Edit sets</button>
         </div>
         <ExerciseGuide name={activeName}/>
@@ -1253,7 +1254,7 @@ export default function App() {
     </div>}
     {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}>
       <div className="eyebrow">EXERCISE LIBRARY</div><h3 id="swap-title">Replace {swapTarget.currentName}</h3><p>Browse alternatives that train the same muscle groups.</p>
-      <input className="swap-search" type="search" placeholder="Search exercises…" value={swapSearch} onChange={e=>setSwapSearch(e.target.value)} autoFocus/>
+      <div className="swap-search-actions">{swapSearchOpen ? <><input className="swap-search" type="search" placeholder="Search exercises…" value={swapSearch} onChange={e=>setSwapSearch(e.target.value)}/><button type="button" className="swap-search-done" onClick={()=>{document.activeElement?.blur();setSwapSearchOpen(false);}}>Done</button></> : <button type="button" className="swap-search-trigger" onClick={()=>setSwapSearchOpen(true)}>Search exercises</button>}</div>
       <div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle)) && (item.name.toLowerCase().includes(swapSearch.toLowerCase()) || item.muscles.join(" ").toLowerCase().includes(swapSearch.toLowerCase()))).map(item => <button key={item.name} className="swap-candidate" onClick={() => {setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Make permanent for both",cancelLabel:"Keep temporary for this workout",onConfirm:() => {saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}});setCurrentWorkoutSwaps(current=>{const next={...current};delete next[swapTarget.slotKey];return next;});setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}});setNotice("Choose temporary or permanent swap.");setCurrentWorkoutSwaps(current=>({...current,[swapTarget.slotKey]:item.name}));setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}}><strong>{item.name}</strong><small>{item.muscles.join(" · ")}</small></button>)}
       </div><button className="modal-cancel" onClick={()=>setSwapTarget(null)}>Cancel</button>
     </section></div>}
