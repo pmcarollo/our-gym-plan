@@ -743,7 +743,7 @@ export default function App() {
         const [name, prescription] = CORE_BREAKS[coreIndex];
         return { slot: index + 1, name, prescription, status: payload.coreStatus?.[startedAt + "-" + name] || "not recorded" };
       }),
-      exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([baseName, detail], exerciseIndex) => { const slotKey = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; const name = currentWorkoutSwaps[slotKey] || sharedProgram.exerciseSwaps?.[slotKey] || baseName; return { name, originalName: baseName, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) }; }))
+      exerciseSnapshot: activeWorkout.pairs.map((pair, pairIndex) => pair.map(([baseName, detail], exerciseIndex) => { const slotKey = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; const name = sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[slotKey] || sharedProgram.exerciseSwaps?.[slotKey] || baseName; return { name, originalName: baseName, detail, weight: currentWorkoutWeights[name] || "", sets: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets : null, completed: currentWorkoutSets[name]?.enabled ? currentWorkoutSets[name].sets.every(set => set.completed) : Boolean(payload.done?.[exerciseKey(workoutId, pairIndex, exerciseIndex)]) }; }))
     }];
     const setWeights = Object.fromEntries(Object.entries(currentWorkoutSets).filter(([,entry]) => entry.enabled).map(([name,entry]) => [name, [...entry.sets].reverse().find(set => set.completed && set.weight !== "")?.weight || currentWorkoutWeights[name] || ""]));
     const weights = { ...(payload.weights || {}), ...currentWorkoutWeights, ...setWeights };
@@ -754,9 +754,9 @@ export default function App() {
     setCompletionModal(false);
     setScreen("home");
     setNotice("");
+    saveSharedProgram({ temporaryExerciseSwaps: { ...(sharedProgram.temporaryExerciseSwaps || {}), [workoutId]: {} } });
   }
 
-    saveSharedProgram({ temporaryExerciseSwaps: { ...(sharedProgram.temporaryExerciseSwaps || {}), [workoutId]: {} } });
   function previousWeek() {
     if (week <= 1) return;
     if (startedAt) {
