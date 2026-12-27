@@ -873,6 +873,7 @@ export default function App() {
     if (!entry?.enabled) return;
     const sets = entry.sets.map((set, i) => i === index ? { ...set, ...patch } : set);
     setCurrentWorkoutSets(current => ({ ...current, [name]: { ...current[name], sets } }));
+    if (Object.prototype.hasOwnProperty.call(patch, "weight")) setCurrentWorkoutWeights(current => ({ ...current, [name]: patch.weight }));
     if (Object.prototype.hasOwnProperty.call(patch, "completed")) {
       const done = { ...(payload.done || {}) };
       const resolvedPairIndex = Number.isInteger(pairIndex) ? pairIndex : (activeWorkout?.pairs.findIndex(pair => pair.some(item => item[0] === name)) ?? -1);
@@ -891,11 +892,11 @@ export default function App() {
     setTrackerNameDraft(trackerPrefs.name);
   }
   function openSetEditor(name, detail, pairIndex, exerciseIndex) {
-    const count = Number((detail.match(/(\\d+)\\s+sets?/i) || [])[1]) || 4;
+    const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
     setCurrentWorkoutSets(current => {
       const existing = current[name];
       if (existing?.enabled) return current;
-      const weight = currentWorkoutWeights[name] || lastUsedWeight(name) || "";
+      const weight = currentWorkoutWeights[name] || payload.weights?.[name] || lastUsedWeight(name) || "";
       return { ...current, [name]: { enabled: true, sets: Array.from({length:Math.min(count,12)}, () => ({weight,reps:10,completed:false})) } };
     });
     setSetEditorTarget({name,detail,pairIndex,exerciseIndex});
@@ -908,14 +909,10 @@ export default function App() {
     const suggestedWeight = lastUsedWeight(activeName);
     const tracking = currentWorkoutSets[activeName]?.enabled ? currentWorkoutSets[activeName] : {
       enabled: true,
-      sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[activeName] || suggestedWeight || "", reps: 10, completed: false }))
+      sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[activeName] || payload.weights?.[activeName] || suggestedWeight || "", reps: 10, completed: false }))
     };
     const completedSets = tracking.sets.filter(set => set.completed).length;
-    const setSummary = tracking.sets.map(set => {
-      const weight = set.weight !== "" && set.weight != null ? set.weight + " " + exerciseMetric(activeName) : "";
-      return [set.reps ?? 10, "reps", weight].filter(Boolean).join(" ");
-    });
-    return <div className="exercise-row" key={slotKey}>
+        return <div className="exercise-row" key={slotKey}>
       <div className="exercise-name">
         <strong>{activeName}</strong>
         <small>{detail}</small>
@@ -924,7 +921,6 @@ export default function App() {
           <button type="button" className="exercise-action-button" onClick={() => {setSwapSearch("");setSwapTarget({slotKey,pairIndex,exerciseIndex,originalName:name,currentName:activeName,detail});}}>Swap</button>
           <button type="button" className="exercise-action-button" onClick={() => openSetEditor(activeName,detail,pairIndex,exerciseIndex)}>Edit sets</button>
         </div>
-        <div className="exercise-set-summary">{setSummary.map((summary,index)=><span key={index}>Set {index+1}: {summary}</span>)}</div>
         <ExerciseGuide name={activeName}/>
       </div>
       <div className="exercise-completion-list">{tracking.sets.map((set,index)=><label key={index} className={set.completed ? "is-complete" : ""}><input type="checkbox" checked={set.completed} onChange={e => {
@@ -950,7 +946,7 @@ export default function App() {
       }
       if (exercise.weight !== "" && exercise.weight != null) return exercise.weight;
     }
-    return "";
+    return payload.weights?.[name] ?? "";
   }
 
   const orderedWorkouts = PROGRAM;
@@ -1259,8 +1255,8 @@ export default function App() {
     </section></div>}
     {setEditorTarget && <div className="modal-backdrop set-editor-backdrop" role="presentation" onClick={()=>setSetEditorTarget(null)}><section className="confirm-modal set-editor-modal" role="dialog" aria-modal="true" aria-labelledby="set-editor-title" onClick={e=>e.stopPropagation()}>
       <div className="eyebrow">SET DETAILS</div><h3 id="set-editor-title">{setEditorTarget.name}</h3><p>Adjust reps or weight for individual sets. Leave a field unchanged to use the standard prescription.</p>
-      <div className="set-editor-list">{(currentWorkoutSets[setEditorTarget.name]?.sets || []).map((set,index)=><div className="set-editor-row" key={index}><strong>Set {index+1}</strong><label>Reps<input type="number" min="0" max="99" inputMode="numeric" value={set.reps ?? 10} onChange={e=>updateLiveSet(setEditorTarget.name,index,{reps:e.target.value},setEditorTarget.pairIndex,setEditorTarget.exerciseIndex)}/></label><label>Weight ({exerciseMetric(setEditorTarget.name)})<input inputMode="decimal" value={set.weight ?? ""} placeholder="—" onChange={e=>updateLiveSet(setEditorTarget.name,index,{weight:e.target.value},setEditorTarget.pairIndex,setEditorTarget.exerciseIndex)}/></label></div>)}</div>
-      <button className="modal-confirm set-editor-done" onClick={()=>setSetEditorTarget(null)}>Done</button>
+      <div className="set-editor-list">{(currentWorkoutSets[setEditorTarget.name]?.sets || []).map((set,index)=><div className="set-editor-row" key={index}><strong>Set {index+1}</strong><label>Reps<input type="number" min="0" max="99" inputMode="numeric" value={set.reps ?? 10} onChange={e=>updateLiveSet(setEditorTarget.name,index,{reps:e.target.value},setEditorTarget.pairIndex,setEditorTarget.exerciseIndex)}/></label><label>Weight ({exerciseMetric(setEditorTarget.name)})<input inputMode="decimal" value={set.weight ?? ""} placeholder="Enter weight" onChange={e=>updateLiveSet(setEditorTarget.name,index,{weight:e.target.value},setEditorTarget.pairIndex,setEditorTarget.exerciseIndex)}/></label></div>)}</div>
+      <button className="modal-confirm set-editor-done" onClick={()=>{const entry=currentWorkoutSets[setEditorTarget.name];const latest=[...(entry?.sets||[])].reverse().find(set=>set.weight!==""&&set.weight!=null)?.weight ?? currentWorkoutWeights[setEditorTarget.name] ?? "";if(latest!=="")save({...payload,weights:{...(payload.weights||{}),[setEditorTarget.name]:latest}});setSetEditorTarget(null);}}>Save set details</button>
     </section></div>}
     {activeModal && <div className="modal-backdrop" role="presentation" onClick={() => setActiveModal(null)}>
       <section className={`confirm-modal ${activeModal.destructive ? "confirm-modal-destructive" : ""}`} role="dialog" aria-modal="true" aria-labelledby="app-modal-title" aria-describedby="app-modal-description" onClick={e => e.stopPropagation()}>
