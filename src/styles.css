@@ -4260,10 +4260,10 @@ body:has(.workout-screen-shell) {
 }
 
 
-/* iOS Safari: prevent focus auto-zoom on every editable text/control field.
-   Safari zooms inputs whose computed font size is below 16px. Keep existing
-   field dimensions, padding, borders and layout; only normalize text size. */
-input:not([type="checkbox]):not([type="radio]):not([type="button]):not([type="submit]):not([type="reset"]),
+/* iOS Safari: prevent focus auto-zoom on all editable fields.
+   A 16px computed font size prevents Safari's automatic focus magnification.
+   Font size only is normalized; existing control geometry is preserved. */
+input,
 textarea,
 select {
   font-size:16px !important;
