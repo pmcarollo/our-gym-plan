@@ -384,7 +384,7 @@ export default function App() {
 
   const week = person === "Test" ? (payload.week || 1) : sharedProgram.week;
   const activeWorkout = PROGRAM.find(w => w.id === workoutId) || (workoutId === "E" ? wildCardWorkout : null);
-  function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return currentWorkoutSwaps[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
+  function resolvedExerciseName(pairIndex, exerciseIndex, baseName) { const key = `${workoutId}-p${pairIndex}-e${exerciseIndex}`; return sharedProgram.temporaryExerciseSwaps?.[workoutId]?.[key] || sharedProgram.exerciseSwaps?.[key] || baseName; }
   const activePairOrder = activeWorkout
     ? (sharedProgram.supersetOrder?.['w' + week + '-' + workoutId] || [0, 1, 2, 3]).slice(0, 3)
     : [];
@@ -535,7 +535,7 @@ export default function App() {
             disabledExercises: ownPayload.disabledExercises, rotation: ownPayload.rotation };
         }
         setSharedProgram({ week: Math.max(1, Number(shared?.week) || 1), supersetOrder: shared?.supersetOrder || {},
-          coreOrder: shared?.coreOrder || {}, disabledExercises: shared?.disabledExercises || [], rotation: shared?.rotation || {} });
+          coreOrder: shared?.coreOrder || {}, disabledExercises: shared?.disabledExercises || [], rotation: shared?.rotation || {}, exerciseSwaps: shared?.exerciseSwaps || {}, temporaryExerciseSwaps: shared?.temporaryExerciseSwaps || {} });
         setPayload(ownPayload);
       }
       setError("");
@@ -644,7 +644,6 @@ export default function App() {
   }
 
   function startWorkout(id) {
-    setCurrentWorkoutSwaps({});
     const coreOrderKey = "w" + week + "-" + id;
     const workout = PROGRAM.find(item => item.id === id);
     const excludedNames = workout ? workout.pairs.flat().map(([name]) => name) : [];
@@ -757,6 +756,7 @@ export default function App() {
     setNotice("");
   }
 
+    saveSharedProgram({ temporaryExerciseSwaps: { ...(sharedProgram.temporaryExerciseSwaps || {}), [workoutId]: {} } });
   function previousWeek() {
     if (week <= 1) return;
     if (startedAt) {
@@ -1255,7 +1255,7 @@ export default function App() {
     {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}>
       <div className="eyebrow">EXERCISE LIBRARY</div><h3 id="swap-title">Replace {swapTarget.currentName}</h3><p>Browse alternatives that train the same muscle groups.</p>
       <div className="swap-search-actions">{swapSearchOpen ? <><input className="swap-search" type="search" placeholder="Search exercises…" value={swapSearch} onChange={e=>setSwapSearch(e.target.value)}/><button type="button" className="swap-search-done" onClick={()=>{document.activeElement?.blur();setSwapSearchOpen(false);}}>Done</button></> : <button type="button" className="swap-search-trigger" onClick={()=>setSwapSearchOpen(true)}>Search exercises</button>}</div>
-      <div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && (swapSearch.trim() ? (item.name.toLowerCase().includes(swapSearch.trim().toLowerCase()) || item.muscles.join(" ").toLowerCase().includes(swapSearch.trim().toLowerCase())) : item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle)))).map(item => <button key={item.name} className="swap-candidate" onClick={() => {setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Make permanent for both",cancelLabel:"Keep temporary for this workout",onConfirm:() => {saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}});setCurrentWorkoutSwaps(current=>{const next={...current};delete next[swapTarget.slotKey];return next;});setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}});setNotice("Choose temporary or permanent swap.");setCurrentWorkoutSwaps(current=>({...current,[swapTarget.slotKey]:item.name}));setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}}><strong>{item.name}</strong><small>{item.muscles.join(" · ")}</small></button>)}
+      <div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && (swapSearch.trim() ? (item.name.toLowerCase().includes(swapSearch.trim().toLowerCase()) || item.muscles.join(" ").toLowerCase().includes(swapSearch.trim().toLowerCase())) : item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle)))).map(item => <button key={item.name} className="swap-candidate" onClick={() => {setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap is shared for this workout session. A permanent swap updates the program for future workouts too.`,confirmLabel:"Make permanent for both",cancelLabel:"Keep temporary for this workout",onConfirm:() => {saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}});setCurrentWorkoutSwaps(current=>{const next={...current};delete next[swapTarget.slotKey];return next;});setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}});setNotice("Choose temporary or permanent swap.");saveSharedProgram({ temporaryExerciseSwaps: { ...(sharedProgram.temporaryExerciseSwaps || {}), [workoutId]: { ...(sharedProgram.temporaryExerciseSwaps?.[workoutId] || {}), [swapTarget.slotKey]: item.name } } });setCurrentWorkoutSets(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setCurrentWorkoutWeights(current=>{const next={...current};delete next[swapTarget.currentName];return next;});setSwapTarget(null);}}><strong>{item.name}</strong><small>{item.muscles.join(" · ")}</small></button>)}
       </div><button className="modal-cancel" onClick={()=>setSwapTarget(null)}>Cancel</button>
     </section></div>}
     {setEditorTarget && <div className="modal-backdrop set-editor-backdrop" role="presentation" onClick={()=>setSetEditorTarget(null)}><section className="confirm-modal set-editor-modal" role="dialog" aria-modal="true" aria-labelledby="set-editor-title" onClick={e=>e.stopPropagation()}>
