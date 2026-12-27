@@ -928,8 +928,13 @@ export default function App() {
         <ExerciseGuide name={activeName}/>
       </div>
       <div className="exercise-completion-list">{tracking.sets.map((set,index)=><label key={index} className={set.completed ? "is-complete" : ""}><input type="checkbox" checked={set.completed} onChange={e => {
-        if (!currentWorkoutSets[activeName]?.enabled) openSetEditor(activeName,detail,pairIndex,exerciseIndex);
-        updateLiveSet(activeName,index,{completed:e.target.checked},pairIndex,exerciseIndex);
+        const checked = e.target.checked;
+        const nextSets = tracking.sets.map((item,i)=>i===index?{...item,completed:checked}:item);
+        setCurrentWorkoutSets(current=>({...current,[activeName]:{enabled:true,sets:nextSets}}));
+        const done = {...(payload.done || {})};
+        const key = exerciseKey(workoutId,pairIndex,exerciseIndex);
+        if (nextSets.every(item=>item.completed)) done[key]=true; else delete done[key];
+        save({...payload,done});
       }}/><span>Set {index+1}</span></label>)}</div>
     </div>;
   }
