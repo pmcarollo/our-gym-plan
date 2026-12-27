@@ -3853,3 +3853,16 @@ body:has(.workout-screen-shell) {
 }
 .swap-search-trigger { width:100% !important; text-align:left !important; }
 .swap-search-done { flex:0 0 auto !important; }
+
+
+/* Full set-level editing for completed workout history */
+.completed-set-editor{display:grid;gap:8px;width:100%;margin:4px 0 10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#f8f9f4}
+.completed-set-edit-row{display:grid;grid-template-columns:auto 1fr 1fr auto auto;align-items:center;gap:7px}
+.completed-set-edit-row>strong{font-size:10px;color:var(--muted);white-space:nowrap}
+.completed-set-edit-row label{display:grid;gap:3px;color:var(--muted);font-size:9px;font-weight:700}
+.completed-set-edit-row input{width:100%;min-width:0;height:34px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--green);font-size:13px}
+.completed-set-edit-row button{min-height:32px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--green);font-size:9px;font-weight:700;white-space:nowrap}
+.completed-set-edit-row button.selected{border-color:#b6cbb2;background:#e7f0e3;color:#315d40}
+.completed-set-edit-row .completed-set-remove{width:30px;padding:0;color:#9a5547;font-size:17px}
+.completed-set-add{justify-self:start;padding:5px 2px;border:0;background:none;color:var(--green);font-size:10px;font-weight:750}
+@media(max-width:390px){.completed-set-edit-row{grid-template-columns:auto 1fr 1fr auto;gap:5px}.completed-set-edit-row .completed-set-remove{grid-column:4;grid-row:1}.completed-set-edit-row button:not(.completed-set-remove){grid-column:2/4;grid-row:2;justify-self:start}}
