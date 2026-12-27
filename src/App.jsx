@@ -768,6 +768,10 @@ export default function App() {
     }];
     const setWeights = Object.fromEntries(Object.entries(currentWorkoutSets).filter(([,entry]) => entry.enabled).map(([name,entry]) => [name, [...entry.sets].reverse().find(set => set.completed && set.weight !== "")?.weight || currentWorkoutWeights[name] || ""]));
     const weights = { ...(payload.weights || {}), ...currentWorkoutWeights, ...setWeights };
+    // Clear the temporary swap before saving the completed session. In Test,
+    // saveSharedProgram writes its local profile snapshot, so the final save
+    // must happen after that cleanup to avoid overwriting the new session.
+    saveSharedProgram({ temporaryExerciseSwaps: { ...(sharedProgram.temporaryExerciseSwaps || {}), [workoutId]: {} } });
     save({ ...payload, sessions, weights });
     localStorage.removeItem(draftKey(person));
     setStartedAt(null);
@@ -775,7 +779,6 @@ export default function App() {
     setCompletionModal(false);
     setScreen("home");
     setNotice("");
-    saveSharedProgram({ temporaryExerciseSwaps: { ...(sharedProgram.temporaryExerciseSwaps || {}), [workoutId]: {} } });
   }
 
   function previousWeek() {
