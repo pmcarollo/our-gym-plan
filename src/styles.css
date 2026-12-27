@@ -3978,3 +3978,55 @@ body:has(.workout-screen-shell) {
     font-size:10px !important;
   }
 }
+
+
+/* Exercise card hierarchy: title/actions first, full-width tracking second, guide last. */
+.workout-screen-shell .exercise-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:12px !important;
+  align-items:stretch !important;
+}
+.workout-screen-shell .exercise-name {
+  width:100% !important;
+  min-width:0 !important;
+}
+.workout-screen-shell .exercise-side-panel {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:10px !important;
+  width:100% !important;
+}
+.workout-screen-shell .exercise-completion-list {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:8px 12px !important;
+  width:100% !important;
+}
+.workout-screen-shell .exercise-completion-list label {
+  justify-content:flex-start !important;
+  min-width:0 !important;
+  font-size:11px !important;
+}
+.workout-screen-shell .exercise-primary-weight {
+  width:100% !important;
+  min-height:70px !important;
+  padding:10px 12px !important;
+}
+.workout-screen-shell .exercise-primary-weight input {
+  min-height:42px !important;
+}
+.workout-screen-shell .exercise-guide-row {
+  width:100% !important;
+  min-width:0 !important;
+  margin-top:2px !important;
+}
+.workout-screen-shell .exercise-guide-row .exercise-guide {
+  width:100% !important;
+}
+@media(max-width:390px) {
+  .workout-screen-shell .exercise-completion-list {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px 10px !important;
+  }
+}
