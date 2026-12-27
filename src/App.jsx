@@ -306,24 +306,6 @@ const ADDITIONAL_EXERCISES = [
   ["Bodyweight squat","Quads · 4 sets · 10 reps"],["Reverse bodyweight lunge","Quads · 4 sets · 10 each"],["Glute bridge","Glutes · 4 sets · 12 reps"],["Single-leg glute bridge","Glutes · 4 sets · 10 each"],["Pike push-up","Shoulders · 4 sets · 8 reps"],["Diamond push-up","Triceps · 4 sets · 8 reps"],["Inverted row","Back · 4 sets · 8 reps"],["Single-leg calf raise","Calves · 4 sets · 12 each"]
 ];
 const ADDITIONAL_EXERCISE_MUSCLES = {"Cable chest press":["Chest","Triceps"],"Low-to-high cable fly":["Chest"],"High-to-low cable fly":["Chest"],"Single-arm cable row":["Back","Biceps"],"Wide-grip seated cable row":["Back","Biceps"],"Neutral-grip lat pulldown":["Back","Biceps"],"Close-grip lat pulldown":["Back","Biceps"],"Cable pullover":["Back"],"Arnold press":["Shoulders","Triceps"],"Cable lateral raise":["Shoulders"],"Cable rear-delt fly":["Shoulders","Back"],"Cable biceps curl":["Biceps"],"Overhead cable triceps extension":["Triceps"],"Single-arm cable triceps extension":["Triceps"],"Bulgarian split squat":["Quads","Glutes"],"Cable glute kickback":["Glutes"],"Cable pull-through":["Glutes","Hamstrings"],"Bodyweight squat":["Quads","Glutes"],"Reverse bodyweight lunge":["Quads","Glutes"],"Glute bridge":["Glutes"],"Single-leg glute bridge":["Glutes"],"Pike push-up":["Shoulders","Triceps"],"Diamond push-up":["Triceps","Chest"],"Inverted row":["Back","Biceps"],"Single-leg calf raise":["Calves"]};
-const EXERCISE_LIBRARY = [...buildExerciseLibrary(), ...ADDITIONAL_EXERCISES.map(([name,prescription]) => ({name,muscles:ADDITIONAL_EXERCISE_MUSCLES[name],prescriptions:[prescription],sources:["Exercise library"]})), ...BODYWEIGHT_EXERCISES.map(([name,muscles]) => ({name,muscles,prescriptions:["Bodyweight · 3 sets · 10–15 reps"],sources:["Bodyweight"]}))].filter((item,index,all)=>all.findIndex(candidate=>candidate.name===item.name)===index).sort((a,b)=>a.name.localeCompare(b.name));
-const BODYWEIGHT_SUBSTITUTIONS = {
-  "DB bench press": "Push-up", "Lat pulldown": "Inverted row", "One-arm DB row": "Inverted row",
-  "Rope triceps pressdown": "Diamond push-up", "Incline DB press": "Incline push-up",
-  "Overhead DB triceps extension": "Diamond push-up", "Goblet squat": "Bodyweight squat",
-  "DB Romanian deadlift": "Single-leg glute bridge", "Leg press": "Reverse bodyweight lunge",
-  "Seated hamstring curl": "Glute bridge", "Standing calf raise": "Single-leg calf raise",
-  "DB hip thrust": "Glute bridge", "Reverse lunge": "Reverse bodyweight lunge",
-  "Leg extension": "Bodyweight squat", "Seated DB shoulder press": "Pike push-up",
-  "Chest-supported DB row": "Inverted row", "DB lateral raise": "Pike push-up",
-  "Hammer curl": "Inverted row", "Face pull": "Inverted row",
-  "Alternating DB curl": "Inverted row", "Rear delt fly": "Inverted row",
-  "Incline DB curl": "Inverted row", "DB step-up": "Reverse bodyweight lunge",
-  "Smith machine bench press": "Push-up", "DB deadlift": "Single-leg glute bridge",
-  "Pallof press": "Side plank", "Cable wood chop": "Bicycle crunch",
-  "DB split squat": "Reverse bodyweight lunge"
-};
-
 const BODYWEIGHT_EXERCISES = [
   ["Push-up",["Chest","Triceps","Shoulders"]],["Incline push-up",["Chest","Triceps","Shoulders"]],["Decline push-up",["Chest","Shoulders","Triceps"]],["Wide push-up",["Chest"]],["Close-grip push-up",["Triceps","Chest"]],["Staggered-hand push-up",["Chest","Triceps"]],["Pike push-up",["Shoulders","Triceps"]],["Shoulder-tap push-up",["Shoulders","Core"]],["Hindu push-up",["Shoulders","Chest","Triceps"]],
   ["Prone W raise",["Back","Shoulders"]],["Reverse snow angel",["Back","Shoulders"]],["Superman pull-down",["Back"]],["Prone Y raise",["Back","Shoulders"]],["Prone T raise",["Back","Shoulders"]],["Swimmers",["Back","Glutes"]],["Self-resisted biceps curl",["Biceps"]],["Self-resisted hammer curl",["Biceps","Forearms"]],
@@ -357,6 +339,25 @@ function bodyweightVersion(workout) {
   }));
   return { ...workout, pairs };
 }
+
+
+const EXERCISE_LIBRARY = [...buildExerciseLibrary(), ...ADDITIONAL_EXERCISES.map(([name,prescription]) => ({name,muscles:ADDITIONAL_EXERCISE_MUSCLES[name],prescriptions:[prescription],sources:["Exercise library"]})), ...BODYWEIGHT_EXERCISES.map(([name,muscles]) => ({name,muscles,prescriptions:["Bodyweight · 3 sets · 10–15 reps"],sources:["Bodyweight"]}))].filter((item,index,all)=>all.findIndex(candidate=>candidate.name===item.name)===index).sort((a,b)=>a.name.localeCompare(b.name));
+const BODYWEIGHT_SUBSTITUTIONS = {
+  "DB bench press": "Push-up", "Lat pulldown": "Inverted row", "One-arm DB row": "Inverted row",
+  "Rope triceps pressdown": "Diamond push-up", "Incline DB press": "Incline push-up",
+  "Overhead DB triceps extension": "Diamond push-up", "Goblet squat": "Bodyweight squat",
+  "DB Romanian deadlift": "Single-leg glute bridge", "Leg press": "Reverse bodyweight lunge",
+  "Seated hamstring curl": "Glute bridge", "Standing calf raise": "Single-leg calf raise",
+  "DB hip thrust": "Glute bridge", "Reverse lunge": "Reverse bodyweight lunge",
+  "Leg extension": "Bodyweight squat", "Seated DB shoulder press": "Pike push-up",
+  "Chest-supported DB row": "Inverted row", "DB lateral raise": "Pike push-up",
+  "Hammer curl": "Inverted row", "Face pull": "Inverted row",
+  "Alternating DB curl": "Inverted row", "Rear delt fly": "Inverted row",
+  "Incline DB curl": "Inverted row", "DB step-up": "Reverse bodyweight lunge",
+  "Smith machine bench press": "Push-up", "DB deadlift": "Single-leg glute bridge",
+  "Pallof press": "Side plank", "Cable wood chop": "Bicycle crunch",
+  "DB split squat": "Reverse bodyweight lunge"
+};
 
 const LIBRARY_FILTERS = ["All","Chest","Back","Shoulders","Biceps","Triceps","Quads","Hamstrings","Glutes","Calves","Core","Conditioning","Grip"];
 const LIBRARY_SOURCE_FILTERS = ["All","Upper Body 1","Lower Body","Upper Body 2","Full Body + Core","Bonus","Wild Card","Optional core"];
