@@ -478,7 +478,7 @@ export default function App() {
         if (next[name]?.enabled && Array.isArray(next[name].sets)) return;
         const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
         const initialWeight = currentWorkoutWeights[name] || lastUsedWeight(name) || "";
-        next[name] = { enabled: true, sets: Array.from({ length: Math.min(count, 12) }, () => ({ weight: initialWeight, completed: false })) };
+        next[name] = { enabled: true, sets: Array.from({ length: Math.min(count, 12) }, () => ({ weight: initialWeight, reps: 10, completed: false })) };
         changed = true;
       });
       return changed ? next : current;
@@ -697,7 +697,7 @@ export default function App() {
     const nextSets = { ...currentWorkoutSets };
     pair.forEach(([name, detail], exerciseIndex) => {
       const count = Number((detail.match(/(\d+)\s+sets?/i) || [])[1]) || 4;
-      const entry = nextSets[name]?.enabled ? nextSets[name] : { enabled: true, sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[name] || "", completed: false })) };
+      const entry = nextSets[name]?.enabled ? nextSets[name] : { enabled: true, sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[name] || "", reps: 10, completed: false })) };
       nextSets[name] = { ...entry, enabled: true, sets: entry.sets.map(set => ({ ...set, completed: !complete })) };
       if (!complete) done[exerciseKey(workoutId, pairIndex, exerciseIndex)] = true;
       else delete done[exerciseKey(workoutId, pairIndex, exerciseIndex)];
@@ -872,7 +872,7 @@ export default function App() {
     const suggestedWeight = lastUsedWeight(activeName);
     const tracking = currentWorkoutSets[activeName]?.enabled ? currentWorkoutSets[activeName] : {
       enabled: true,
-      sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[activeName] || suggestedWeight || "", completed: false }))
+      sets: Array.from({ length: count }, () => ({ weight: currentWorkoutWeights[activeName] || suggestedWeight || "", reps: 10, completed: false }))
     };
     const completedSets = tracking.sets.filter(set => set.completed).length;
     const individualWeights = Boolean(tracking.individualWeights);
@@ -882,7 +882,7 @@ export default function App() {
         <label className="weight-input"><input aria-label={activeName + " workout weight " + exerciseMetric(name)} inputMode="decimal" placeholder="" value={currentWorkoutWeights[activeName] ?? ""} onChange={e => updateWeight(activeName,e.target.value)}/><span>{exerciseMetric(name)}</span></label>
         {suggestedWeight !== "" && <div className="last-weight-suggestion">Last time: {suggestedWeight} {exerciseMetric(name)}</div>}
       </div>
-      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}><label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(activeName,index,{completed:e.target.checked},pairIndex,exerciseIndex)}/><span>Set {index+1}</span></label>{individualWeights && <><input aria-label={activeName + " set " + (index+1) + " " + exerciseMetric(name)} inputMode="decimal" placeholder="Weight" value={set.weight} onChange={e => updateLiveSet(activeName,index,{weight:e.target.value},pairIndex,exerciseIndex)}/><span>{exerciseMetric(name)}</span></>}</div>)}</div>
+      <div className="set-tracking-panel compact-set-panel">{tracking.sets.map((set,index) => <div className={"set-tracking-row " + (set.completed ? "set-is-complete" : "")} key={index}><label><input type="checkbox" checked={set.completed} onChange={e => updateLiveSet(activeName,index,{completed:e.target.checked},pairIndex,exerciseIndex)}/><span>Set {index+1}</span></label><label className="set-reps-entry"><input aria-label={activeName + " set " + (index+1) + " reps"} inputMode="numeric" type="number" min="0" max="99" value={set.reps ?? 10} onChange={e => updateLiveSet(activeName,index,{reps:e.target.value},pairIndex,exerciseIndex)}/><span>reps</span></label>{individualWeights && <><input aria-label={activeName + " set " + (index+1) + " " + exerciseMetric(name)} inputMode="decimal" placeholder="Weight" value={set.weight} onChange={e => updateLiveSet(activeName,index,{weight:e.target.value},pairIndex,exerciseIndex)}/><span>{exerciseMetric(name)}</span></>}</div>)}</div>
       <button type="button" className="individual-weight-toggle" aria-expanded={individualWeights} onClick={() => setCurrentWorkoutSets(current => ({ ...current, [name]: { ...tracking, individualWeights: !individualWeights } }))}>{individualWeights ? "Use one weight for all sets" : "Customize individual set weights"}</button>
       <ExerciseGuide name={activeName}/>
     </div>;
@@ -1079,7 +1079,7 @@ export default function App() {
               <summary><span>Recorded values</span><span>{recordedWeights.length ? `${recordedWeights.length} logged` : "None logged"}</span></summary>
               {recordedWeights.length ? recordedWeights.map(item => <div className="history-exercise-group" key={item.name}>
                 <div className="history-exercise-row"><span>{item.name}</span><strong>{Array.isArray(item.sets) && item.sets.some(set => set.completed) ? "Set breakdown" : item.weight !== "" ? item.weight + " " + exerciseMetric(item.name) : "—"}</strong></div>
-                {Array.isArray(item.sets) && item.sets.some(set => set.completed) && <div className="history-set-breakdown">{item.sets.map((set,index) => set.completed ? <div className="history-set-row" key={index}><span>Set {index+1}</span><strong>{set.weight !== "" && set.weight != null ? set.weight + " " + exerciseMetric(item.name) : "Not recorded"}</strong></div> : null)}</div>}
+                {Array.isArray(item.sets) && item.sets.some(set => set.completed) && <div className="history-set-breakdown">{item.sets.map((set,index) => set.completed ? <div className="history-set-row" key={index}><span>Set {index+1}</span><strong>{set.reps ?? 10} reps{set.weight !== "" && set.weight != null ? " · " + set.weight + " " + exerciseMetric(item.name) : ""}</strong></div> : null)}</div>}
               </div>) : <p className="history-no-weights">No values were recorded for this session.</p>}
             </details>
             <button className="history-edit-workout" onClick={() => openCompletedWorkout(session)}><Dumbbell size={15}/> Edit workout</button>
@@ -1200,14 +1200,14 @@ export default function App() {
         <div className="modal-actions"><button className="modal-cancel" onClick={() => setCompletionModal(false)}>Keep working out</button><button className="modal-confirm" onClick={completeWorkout}>Save workout</button></div>
       </section>
     </div>}
-    {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}><div className="eyebrow">EXERCISE ALTERNATIVES</div><h3 id="swap-title">Swap {swapTarget.currentName}</h3><p>Choose an exercise that trains the same muscle group.</p><div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle))).map(item => <button key={item.name} className="swap-candidate" onClick={() => { setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Permanent shared swap",onConfirm:() => { saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}}); setCurrentWorkoutSwaps(current => {const next={...current};delete next[swapTarget.slotKey];return next;}); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}); setNotice("Select Temporary swap or Permanent shared swap."); setCurrentWorkoutSwaps(current => ({...current,[swapTarget.slotKey]:item.name})); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}>{item.name}<small>{item.muscles.join(" · ")} · {item.sources.join(", ")}</small></button>)}</div><button className="modal-cancel" onClick={() => setSwapTarget(null)}>Cancel</button></section></div>}
+    {swapTarget && <div className="modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}><section className="confirm-modal swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-title" onClick={e => e.stopPropagation()}><div className="eyebrow">EXERCISE ALTERNATIVES</div><h3 id="swap-title">Swap {swapTarget.currentName}</h3><p>Choose an exercise that trains the same muscle group.</p><div className="swap-candidate-list">{EXERCISE_LIBRARY.filter(item => item.name !== swapTarget.currentName && item.muscles.some(muscle => (EXERCISE_MUSCLES[swapTarget.originalName] || []).includes(muscle))).map(item => <button key={item.name} className="swap-candidate" onClick={() => { setActiveModal({eyebrow:"HOW SHOULD THIS CHANGE?",title:"Apply this exercise swap",description:`Replace ${swapTarget.originalName} with ${item.name}. A temporary swap affects only this workout. A permanent swap updates the shared program for both profiles.`,confirmLabel:"Make permanent for both",cancelLabel:"Keep temporary for this workout",onConfirm:() => { saveSharedProgram({exerciseSwaps:{...(sharedProgram.exerciseSwaps || {}),[swapTarget.slotKey]:item.name}}); setCurrentWorkoutSwaps(current => {const next={...current};delete next[swapTarget.slotKey];return next;}); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}); setNotice("Select Temporary swap or Permanent shared swap."); setCurrentWorkoutSwaps(current => ({...current,[swapTarget.slotKey]:item.name})); setCurrentWorkoutSets(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setCurrentWorkoutWeights(current => {const next={...current};delete next[swapTarget.currentName];return next;}); setSwapTarget(null); }}>{item.name}<small>{item.muscles.join(" · ")} · {item.sources.join(", ")}</small></button>)}</div><button className="modal-cancel" onClick={() => setSwapTarget(null)}>Cancel</button></section></div>}
     {activeModal && <div className="modal-backdrop" role="presentation" onClick={() => setActiveModal(null)}>
       <section className={`confirm-modal ${activeModal.destructive ? "confirm-modal-destructive" : ""}`} role="dialog" aria-modal="true" aria-labelledby="app-modal-title" aria-describedby="app-modal-description" onClick={e => e.stopPropagation()}>
         <div className="eyebrow">{activeModal.eyebrow}</div>
         <h3 id="app-modal-title">{activeModal.title}</h3>
         <p id="app-modal-description">{activeModal.description}</p>
         <div className="modal-actions">
-          <button className="modal-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
+          <button className="modal-cancel" onClick={() => setActiveModal(null)}>{activeModal.cancelLabel || "Cancel"}</button>
           <button className={`modal-confirm ${activeModal.destructive ? "modal-confirm-destructive" : ""}`} onClick={confirmModalAction}>{activeModal.confirmLabel}</button>
         </div>
       </section>
