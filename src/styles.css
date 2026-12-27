@@ -3941,3 +3941,40 @@ body:has(.workout-screen-shell) {
   .workout-mode-switch{padding:6px 7px !important;gap:5px !important}
   .workout-mode-switch>span{font-size:9px !important}
 }
+
+
+/* Give set tracking and weight entry the larger share of the workout row. */
+.workout-screen-shell .exercise-row {
+  grid-template-columns:minmax(0,0.82fr) minmax(0,1.18fr) !important;
+  gap:12px !important;
+}
+.workout-screen-shell .exercise-side-panel {
+  min-width:0 !important;
+}
+.workout-screen-shell .exercise-completion-list {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:9px 12px !important;
+}
+.workout-screen-shell .exercise-completion-list label {
+  min-width:0 !important;
+  gap:7px !important;
+  font-size:11px !important;
+}
+.workout-screen-shell .exercise-primary-weight {
+  padding:10px 11px !important;
+}
+.workout-screen-shell .exercise-primary-weight input {
+  min-height:40px !important;
+}
+@media(max-width:390px) {
+  .workout-screen-shell .exercise-row {
+    grid-template-columns:minmax(0,0.78fr) minmax(0,1.22fr) !important;
+    gap:8px !important;
+  }
+  .workout-screen-shell .exercise-completion-list {
+    gap:7px 6px !important;
+  }
+  .workout-screen-shell .exercise-completion-list label {
+    font-size:10px !important;
+  }
+}
