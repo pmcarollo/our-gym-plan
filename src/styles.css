@@ -3866,3 +3866,17 @@ body:has(.workout-screen-shell) {
 .completed-set-edit-row .completed-set-remove{width:30px;padding:0;color:#9a5547;font-size:17px}
 .completed-set-add{justify-self:start;padding:5px 2px;border:0;background:none;color:var(--green);font-size:10px;font-weight:750}
 @media(max-width:390px){.completed-set-edit-row{grid-template-columns:auto 1fr 1fr auto;gap:5px}.completed-set-edit-row .completed-set-remove{grid-column:4;grid-row:1}.completed-set-edit-row button:not(.completed-set-remove){grid-column:2/4;grid-row:2;justify-self:start}}
+
+
+/* Give completed-workout set controls their own full-width row */
+.completed-workout-screen .exercise-row:has(.completed-set-editor),
+.scroll-screen-shell .exercise-row:has(.completed-set-editor) {
+  flex-wrap: wrap;
+}
+.exercise-row:has(.completed-set-editor) .completed-set-editor {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  order: 5;
+  margin-top: 8px;
+}
