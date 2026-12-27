@@ -4030,3 +4030,63 @@ body:has(.workout-screen-shell) {
     gap:8px 10px !important;
   }
 }
+
+
+/* Correct the focused workout card: override its older two-column row rules. */
+.workout-screen-shell .focused-superset-card .exercise-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:auto auto auto !important;
+  align-items:stretch !important;
+  column-gap:0 !important;
+  row-gap:10px !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-row > .exercise-name,
+.workout-screen-shell .focused-superset-card .exercise-row > .exercise-side-panel,
+.workout-screen-shell .focused-superset-card .exercise-row > .exercise-guide-row {
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  justify-self:stretch !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-side-panel {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  align-items:stretch !important;
+  gap:10px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  width:100% !important;
+  min-width:0 !important;
+  gap:8px 14px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-completion-list label {
+  display:flex !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+  font-size:11px !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-primary-weight {
+  display:grid !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-primary-weight > div,
+.workout-screen-shell .focused-superset-card .exercise-primary-weight input {
+  min-width:0 !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-guide-row {
+  display:block !important;
+}
+.workout-screen-shell .focused-superset-card .exercise-guide-row .exercise-guide {
+  width:100% !important;
+}
