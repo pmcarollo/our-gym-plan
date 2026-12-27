@@ -1089,14 +1089,11 @@ export default function App() {
       <div className="home-section-heading"><div><div className="eyebrow">THE ROTATION</div><h3>Your workouts</h3></div><span>A – D</span></div>
       <section className={`home-workout-grid ${startedAt && workoutId ? "has-active-workout" : ""}`}>{orderedWorkouts.map(w => {
         const done = payload.sessions.find(s => s.workoutId === w.id && s.week === week);
-        return <div className="home-workout-choice" key={w.id}>
-          <button className={`home-workout-tile ${done ? "is-complete" : ""}`} disabled={Boolean(startedAt)} onClick={() => done ? openCompletedWorkout(done) : startWorkout(w.id, "gym")}>
-            <span className="home-tile-top"><b>{done ? <Check size={17}/> : w.id}</b><span>{done ? "DONE" : "WORKOUT"}</span></span>
-            <strong>{w.name}</strong><small>{done ? "Completed · View details" : w.focus}</small>
-            <span className="home-tile-arrow">{done ? <Check size={16}/> : <ArrowRight size={16}/>}</span>
-          </button>
-          {!done && <button className="bodyweight-start-button" disabled={Boolean(startedAt)} onClick={() => startWorkout(w.id, "bodyweight")}>Use bodyweight version</button>}
-        </div>;
+        return <button className={`home-workout-tile ${done ? "is-complete" : ""}`} key={w.id} disabled={Boolean(startedAt)} onClick={() => done ? openCompletedWorkout(done) : startWorkout(w.id, "gym")}>
+          <span className="home-tile-top"><b>{done ? <Check size={17}/> : w.id}</b><span>{done ? "DONE" : "WORKOUT"}</span></span>
+          <strong>{w.name}</strong><small>{done ? "Completed · View details" : w.focus}</small>
+          <span className="home-tile-arrow">{done ? <Check size={16}/> : <ArrowRight size={16}/>}</span>
+        </button>;
       })}</section>
       <section className="home-wild-card">
         <span className="home-wild-icon">✦</span><div className="home-wild-copy"><strong>Wild Card</strong><small>Mix it up with a bonus full-body session</small></div>
@@ -1218,6 +1215,9 @@ export default function App() {
     </> : activeWorkout && <>
       <button className="back-button" onClick={() => setScreen("home")}>← All workouts</button>
       <section className="greeting workout-heading"><div><div className="eyebrow">WORKOUT {activeWorkout.id} · WEEK {week}{workoutMode === "bodyweight" ? " · BODYWEIGHT" : ""}</div><h2>{activeWorkout.name}</h2><p>{activeWorkout.focus}</p></div></section>
+      {workoutId !== "E" && <button type="button" className="workout-mode-switch" onClick={() => setWorkoutMode(mode => mode === "gym" ? "bodyweight" : "gym")}>
+        <span><strong>{workoutMode === "gym" ? "Switch to bodyweight" : "Switch to gym version"}</strong><small>{workoutMode === "gym" ? "Use no-equipment alternatives for this workout" : "Return to your regular gym exercises"}</small></span><span className="workout-mode-switch-action">{workoutMode === "gym" ? "BODYWEIGHT →" : "GYM →"}</span>
+      </button>}
       {notice && <div className="warning-banner" role="alert"><Clock3 size={20}/><strong>{notice}</strong><button aria-label="Dismiss warning" onClick={() => setNotice("")}>×</button></div>}
       <div className="workout-controls"><span className="muted-label workout-requirement">3 required supersets · 1 optional bonus</span><div className="workout-datetime"><div className="datetime-field"><span className="datetime-label">Workout date</span><input aria-label="Workout date" type="date" value={workoutDate} max={todayKey()} onChange={e => setWorkoutDate(e.target.value)} /></div><div className="datetime-field"><span className="datetime-label">Finish time</span><strong className="live-finish-time">{easternTime} Eastern</strong></div></div><span className="muted-label workout-started">Started {new Date(startedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span></div>
       {(() => {
